@@ -5,7 +5,7 @@ import 'dart:io';
 
 List<List<dynamic>> getSchedule() {
   // Load the workbook
-  String filePath = "C:\\codeCorner\\proyectoHorario2\\horario\\lib\\procedure\\Plantilla ICO 2025A.xlsx";
+  String filePath="C:\\codeCorner\\proyectoHorario2\\horario\\lib\\procedure\\Plantilla ICO 2025A.xlsx";
   var file = File(filePath);
   var bytes = file.readAsBytesSync();
   var excel = Excel.decodeBytes(bytes);
@@ -15,7 +15,7 @@ List<List<dynamic>> getSchedule() {
   List<List<dynamic>> schedule = [];
 
   // Mapping column indices to days
-  Map<int, int> days = {4: 1, 6: 2, 8: 3, 10: 4, 12: 5, 14: 6};
+  Map<int, int> days = {3: 1, 5: 2, 7: 3, 9: 4, 11: 5, 13: 6};
 
   // Iterate over rows and cells
   for (var row in sheet.rows) {
@@ -36,7 +36,7 @@ List<List<dynamic>> getSchedule() {
   }
 
   
-
+  print("Scrapping done");
   return schedule;
 }
 

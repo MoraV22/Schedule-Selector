@@ -46,24 +46,16 @@ List<List<dynamic>> selectClassesRandomly(int classNumber) {
 
     // Iterating over the final list to check conditions
     for (var subject in classesSelected) {
-      if (subject == possibleClass) {
-        append = false;
-        break;
-      } else if (overlappingCheck(subject, possibleClass)) {
-        append = false;
-        break;
-      } else if (sameSubjectCheck(subject, possibleClass)) {
+      if (sameSubjectCheck(possibleClass, subject) || overlappingCheck(possibleClass, subject)) {
         append = false;
         break;
       }
     }
-
     // If no conflicts, add the class to the selected list
     if (append) {
       classesSelected.add(possibleClass);
     }
   }
-
   return classesSelected;
 }
 
@@ -141,6 +133,8 @@ List<List<dynamic>> weightedOnlySelection(List<List<dynamic>> schedule, int size
 }
 
 void main() {
-  var schedule=getSchedule();
-  var classes=weightedOnlySelection(schedule, 6);
+  var classes = selectClassesRandomly(Random().nextInt(12) + 1);
+  for (var subject in classes) {
+    print("Class ${classes.indexOf(subject)+1} is\n$subject\n");
+  }
 }

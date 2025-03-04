@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:horario/procedure/parse.dart';
 
 class Calendario extends StatefulWidget {
   const Calendario({super.key});
@@ -9,22 +10,7 @@ class Calendario extends StatefulWidget {
 
 class _CalendarioState extends State<Calendario> {
   // Usaremos una lista de listas para almacenar los eventos en la tabla
-  List<List<String?>> eventos =
-      List.generate(6, (_) => List.generate(30, (_) => null)); // 6 días, 28 intervalos de media hora
-
-  // Método para agregar un evento
-  void agregarEvento(int dia, int hora, String evento) {
-    setState(() {
-      eventos[dia][hora] = evento;
-    });
-  }
-
-  // Método para eliminar un evento
-  void eliminarEvento(int dia, int hora) {
-    setState(() {
-      eventos[dia][hora] = null;
-    });
-  }
+   List<List<String?>> eventos=fromScheduletoEvents();
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +76,8 @@ class _CalendarioState extends State<Calendario> {
                             child: Column(
                               children: horas.asMap().entries.map((entry) {
                                 int indexHora = entry.key;
-                                String? evento = eventos[indexDia][indexHora];
+                                String? evento;
+                                
 
                                 return Container(
                                   height: 30,
