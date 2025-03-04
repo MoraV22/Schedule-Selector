@@ -9,12 +9,25 @@ class Calendario extends StatefulWidget {
 }
 
 class _CalendarioState extends State<Calendario> {
-  // Usaremos una lista de listas para almacenar los eventos en la tabla
-   List<List<String?>> eventos=fromScheduletoEvents();
+  // List of lists to store schedule events
+  late List<List<String?>> eventos;
+
+  @override
+  void initState() {
+    super.initState();
+    eventos = fromScheduletoEvents();
+  }
+
+  // Function to refresh events
+  void _refreshEvents() {
+    setState(() {
+      eventos = fromScheduletoEvents();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    List<String> dias = [
+    final List<String> dias = [
       'Lunes',
       'Martes',
       'Miércoles',
@@ -22,83 +35,123 @@ class _CalendarioState extends State<Calendario> {
       'Viernes',
       'Sábado'
     ];
-    List<String> horas = List.generate(30, (index) {
+    final List<String> horas = List.generate(30, (index) {
       int hour = 7 + (index ~/ 2);
       String minute = (index % 2 == 0) ? '00' : '30';
       return '$hour:$minute';
-    }); // Horas de 7:00 a 21:30 con intervalos de media hora
+    }); // Hours from 7:00 to 21:30 in 30-minute intervals
 
     return Scaffold(
+      backgroundColor: Colors.grey[200],
+      appBar: AppBar(
+        title: const Text('Calendario'),
+        backgroundColor: Colors.blueAccent,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh Calendar',
+            onPressed: _refreshEvents,
+          ),
+        ],
+      ),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
           children: [
-            // Fila para los encabezados de los días
+            // Header row for days
             Row(
               children: [
-                SizedBox(width: 60), // Espacio para alinear la columna de horas
+                const SizedBox(width: 60), // Space for the hours column header
                 ...dias.map((dia) {
                   return Expanded(
                     child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      margin: const EdgeInsets.symmetric(horizontal: 2.0),
                       decoration: BoxDecoration(
-                        border: Border.all(color: Colors.black),
+                        color: Colors.blue[100],
+                        border: Border.all(color: Colors.blueAccent),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       child: Center(
-                          child: Text(dia,
-                              style: TextStyle(fontWeight: FontWeight.bold))),
-                    ),
-                  );
-                })
-              ],
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: Row(
-                  children: [
-                    // Columna de horas
-                    Column(
-                      children: horas.map((hora) {
-                        return Container(
-                          width: 60,
-                          height: 30,
-                          decoration: BoxDecoration(
-                              border: Border.all(color: Colors.black)),
-                          child: Center(child: Text(hora)),
-                        );
-                      }).toList(),
-                    ),
-                    Expanded(
-                      child: Row(
-                        children: dias.asMap().entries.map((entry) {
-                          int indexDia = entry.key;
-                          return Expanded(
-                            child: Column(
-                              children: horas.asMap().entries.map((entry) {
-                                int indexHora = entry.key;
-                                String? evento;
-                                
-
-                                return Container(
-                                  height: 30,
-                                  decoration: BoxDecoration(
-                                    border: Border(bottom: BorderSide(color: Colors.black)),
-                                    color: evento != null
-                                        ? Colors.lightBlueAccent
-                                        : Colors.white,
-                                  ),
-                                  child: Center(
-                                    //Placeholder in case of null classes in the cell
-                                      child: Text(evento ?? '')),
-                                );
-                              }).toList(),
-                            ),
-                          );
-                        }).toList(),
+                        child: Text(
+                          dia,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: Colors.blueAccent,
+                          ),
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  );
+                }).toList(),
+              ],
+            ),
+            const SizedBox(height: 10),
+            // Build each row (time slot) so the hours cell aligns with event cells
+            Expanded(
+              child: ListView.builder(
+                itemCount: horas.length,
+                itemBuilder: (context, index) {
+                  final hora = horas[index];
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Hours column cell
+                      Container(
+                        width: 60,
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        margin: const EdgeInsets.symmetric(vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: Colors.grey[400]!),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Center(
+                          child: Text(
+                            hora,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      // Event cells for each day in this time slot
+                      Expanded(
+                        child: Row(
+                          children: List.generate(dias.length, (diaIndex) {
+                            String? evento = eventos[diaIndex][index];
+                            return Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                margin: const EdgeInsets.symmetric(
+                                    vertical: 2, horizontal: 2),
+                                decoration: BoxDecoration(
+                                  color: (evento != null &&
+                                          evento.isNotEmpty &&
+                                          evento != '.')
+                                      ? Colors.lightBlue[100]
+                                      : Colors.white,
+                                  border: Border.all(color: Colors.grey[400]!),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    evento ?? '',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],

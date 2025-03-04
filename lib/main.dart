@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:horario/view/calendario.dart';
-import 'package:horario/view/test.dart';
 
 void main() {
   runApp(MyApp());

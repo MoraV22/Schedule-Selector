@@ -3,9 +3,9 @@ import 'dart:math';
 import 'package:horario/procedure/scrapping.dart';
 import 'package:horario/procedure/script_selector.dart';
 
-List<List<String>> fromScheduletoEvents() { 
+List<List<String?>> fromScheduletoEvents() { 
   List<List<dynamic>> classes = selectClassesRandomly(Random().nextInt(12) + 1);
-  List<List<String>> events = List.generate(6, (_) => List.generate(30, (_) => '.'));
+  List<List<String?>> events = List.generate(6, (_) => List.generate(30, (_) => null));
   List<int> indexOfDays = [3, 6, 9];
   for (List<dynamic> subject in classes) {
     for (int day in indexOfDays) {
@@ -40,17 +40,16 @@ String truncateString(String str, int maxLength) {
   }
 }
 
-void setClass(int column, List<List<String>> events, String start, String end, String subjectName) {
+void setClass(int column, List<List<String?>> events, String start, String end, String subjectName) {
   int startIndex = timeToIndex(start);
   int endIndex = timeToIndex(end);
-  String truncatedName = truncateString(subjectName, 10); // Adjust the max length as needed
   for (int i = startIndex; i < endIndex; i++) {
-    events[column][i] = truncatedName;
+    events[column][i] = subjectName;
   }
 }
 
 void main() {
-  List<List<String>> events = fromScheduletoEvents();
+  List<List<String?>> events = fromScheduletoEvents();
   for (int i = 0; i < events.length; i++) {
     print(events[i]);
   }
