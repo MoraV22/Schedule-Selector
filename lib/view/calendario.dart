@@ -84,7 +84,7 @@ class _CalendarioState extends State<Calendario> {
                       ),
                     ),
                   );
-                }).toList(),
+                }),
               ],
             ),
             const SizedBox(height: 10),

@@ -1,8 +1,8 @@
 // ignore_for_file: avoid_print
 
 import 'dart:math';
-import 'strong_constrainst.dart';
-import 'scrapping.dart';
+import 'strong_constraints.dart';
+import '../data/join_data.dart';
 import 'weights.dart';
 
 void checkMethods(List<List<dynamic>> schedule) {
@@ -29,8 +29,8 @@ void checkMethods(List<List<dynamic>> schedule) {
 }
 
 
-List<List<dynamic>> selectClassesRandomly(int classNumber) {
-  var schedule = getSchedule();
+Future<List<List<dynamic>>> selectClassesRandomly(int classNumber) async{
+  var schedule = await getSchedule("ICO");
   
   // Set the random seed using the current time in microseconds
   var random = Random(DateTime.now().microsecondsSinceEpoch);
@@ -132,8 +132,8 @@ List<List<dynamic>> weightedOnlySelection(List<List<dynamic>> schedule, int size
   return selectedClasses;
 }
 
-void main() {
-  var classes = selectClassesRandomly(Random().nextInt(12) + 1);
+void main() async{
+  var classes = await selectClassesRandomly(Random().nextInt(12) + 1);
   for (var subject in classes) {
     print("Class ${classes.indexOf(subject)+1} is\n$subject\n");
   }

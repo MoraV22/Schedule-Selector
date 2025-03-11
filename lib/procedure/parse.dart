@@ -1,10 +1,9 @@
 // ignore_for_file: avoid_print
 import 'dart:math';
-import 'package:horario/procedure/scrapping.dart';
 import 'package:horario/procedure/script_selector.dart';
 
-List<List<String?>> fromScheduletoEvents() { 
-  List<List<dynamic>> classes = selectClassesRandomly(Random().nextInt(12) + 1);
+Future<List<List<String?>>> fromScheduletoEvents() async{ 
+  List<List<dynamic>> classes = await selectClassesRandomly(Random().nextInt(12) + 1);
   List<List<String?>> events = List.generate(6, (_) => List.generate(30, (_) => null));
   List<int> indexOfDays = [3, 6, 9];
   for (List<dynamic> subject in classes) {
@@ -12,7 +11,7 @@ List<List<String?>> fromScheduletoEvents() {
       if (subject.length > day + 1) {
         String start = subject[day + 1];
         String end = subject[day + 2];
-        String subjectName = subject[1];
+        String subjectName = "Semestre:${subject[0]}\n${subject[1]}\n${subject[2]}";
         int column = subject[day];
         setClass(column - 1, events, start, end, subjectName);
       }
@@ -36,7 +35,7 @@ String truncateString(String str, int maxLength) {
   if (str.length <= maxLength) {
     return str;
   } else {
-    return str.substring(0, maxLength) + '...';
+    return '${str.substring(0, maxLength)}...';
   }
 }
 
@@ -48,8 +47,8 @@ void setClass(int column, List<List<String?>> events, String start, String end, 
   }
 }
 
-void main() {
-  List<List<String?>> events = fromScheduletoEvents();
+void main() async {
+  List<List<String?>> events = await fromScheduletoEvents();
   for (int i = 0; i < events.length; i++) {
     print(events[i]);
   }

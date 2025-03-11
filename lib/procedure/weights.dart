@@ -2,32 +2,12 @@
 
 import 'package:intl/intl.dart';
 // ignore: unused_import
-import 'scrapping.dart';
+import '../data/join_data.dart';
 
 
 //puctuation of teachers ICO 01/01/2025 of fourth, fifth and sixth
 Map<String, int> teacherRatings = {
-  'Boyer': 180,
-  'Pedro': 120,
-  'Quintana': 170,
-  'Mondragon': 150,
-  'Silvia':120,
-  'Ernesto':130,
-  'Salas':160,
-  'Arzaluz':180,
-  'Ledezma':200,
-  'Elfego':110,
-  'Karina':90,
-  'Beatriz':150,
-  'Guadalupe':100,
-  'Samuel':100,
-  'Torres':140,
-  'Araceli':90,
-  'Jesus':120,
-  'Marcelo':150,
-  'Trejo':100,
-  'Angeles':30,
-  'Mariano':150
+  'Chavez':-99999999999999
 };
 
 //weight as how preferable is a class with knowledge of hours and everything else to be considered
@@ -87,8 +67,8 @@ Map<int,List<dynamic>> relations = Map.fromIterables(weights,schedule);
   return relations;
 }
 
-void main(){
-  var schedule=getSchedule();
+void main() async{
+  var schedule=await getSchedule("ICO");
   var weights= calculateWeight(schedule);
   for(var subject in schedule){
     print(subject);
