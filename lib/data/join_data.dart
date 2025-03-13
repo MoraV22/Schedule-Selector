@@ -31,10 +31,12 @@ Future<List<List<dynamic>>> getSchedule(String career) async {
 }
 
 void main() async {
-  var schedule = await getSchedule("ICO");
-  for (var subject in schedule) {
-    print(subject);
-  }
+  SubjectData s = SubjectData();
+  var subject= await s.scheduleByKeySubject("LINC31");
+  subject = subject['data'];
+  await Future.wait(subject.map((groups)async {
+  print(groups["docente"]);
+  }));
 }
 
 // Output without online/offline information:
