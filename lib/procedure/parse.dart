@@ -2,8 +2,9 @@
 import 'dart:math';
 import 'package:horario/procedure/script_selector.dart';
 
-Future<List<List<String?>>> fromScheduletoEvents() async{ 
-  List<List<dynamic>> classes = await selectClassesRandomly(Random().nextInt(12) + 1);
+Future<List<List<String?>>> fromScheduletoEvents() async { 
+  ScriptSelector scriptSelector = ScriptSelector(); // Singleton instance
+  List<List<dynamic>> classes = await scriptSelector.selectClassesRandomly(Random().nextInt(12) + 1);
   List<List<String?>> events = List.generate(6, (_) => List.generate(30, (_) => null));
   List<int> indexOfDays = [3, 6, 9];
   for (List<dynamic> subject in classes) {

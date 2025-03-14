@@ -10,18 +10,21 @@ class Calendario extends StatefulWidget {
 
 class _CalendarioState extends State<Calendario> {
   // List of lists to store schedule events
-  late List<List<String?>> eventos;
+  late List<List<String?>> eventos = List.generate(7, (_) => List.filled(30, null));
 
   @override
   void initState() {
     super.initState();
-    eventos = fromScheduletoEvents();
   }
 
   // Function to refresh events
-  void _refreshEvents() {
+  void _refreshEvents() async {
+    // Perform asynchronous work first
+    var newEventos = await fromScheduletoEvents();
+
+    // Update the state synchronously
     setState(() {
-      eventos = fromScheduletoEvents();
+      eventos = newEventos;
     });
   }
 
