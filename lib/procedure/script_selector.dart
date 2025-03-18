@@ -61,9 +61,6 @@ class ScriptSelector {
   }
 
   Future<List<List<dynamic>>> weightedRandomSelection(List<List<dynamic>> schedule,int size,List<int> weights) async{
-  if (schedule.isEmpty) {
-      schedule = await getSchedule("ICO");
-    }
   List<List<dynamic>> selectedClasses = [];
   Random rand = Random();
 
@@ -139,7 +136,7 @@ List<List<dynamic>> weightedOnlySelection(List<List<dynamic>> schedule, int size
 }
 */
 void main() async{
-  var schedule = await getSchedule("ICO");
+  var schedule = await getScheduleV2("ICO");
   ScriptSelector scriptSelector = ScriptSelector();
   Weights weights = Weights("11:00", "17:00", 1);
   List<int> weightsList = weights.calculateWeight(schedule);

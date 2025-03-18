@@ -47,7 +47,7 @@ List<int> calculateWeight(List<List<dynamic>> schedule) {
 void main() async{
   Weights weights = Weights("11:00", "17:00", 4);
     var stopwatch = Stopwatch()..start(); 
-  var schedule = await getSchedule("ICO");
+  var schedule = await getScheduleV2("ICO");
   var weightsList = weights.calculateWeight(schedule);
     stopwatch.stop();
   for(int i=0;i<schedule.length;i++){

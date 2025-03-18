@@ -1,5 +1,4 @@
 // ignore_for_file: avoid_print
-import 'dart:math';
 import 'package:horario/procedure/script_selector.dart';
 import 'package:horario/procedure/weights.dart';
 import 'package:horario/data/join_data.dart';
@@ -27,6 +26,7 @@ class Parse{
   late String startHour; 
   late String endHour; 
   late int semester;
+  late int subjectsNumber;
   void setCareer(String career) {
     this.career = career;
   }
@@ -42,18 +42,20 @@ class Parse{
   void setSemester(int semester) {
     this.semester = semester;
   }
+  void setSubjectsNumber(int subjectsNumber) {
+    this.subjectsNumber = subjectsNumber;
+  }
 
 
 Future<List<List<String?>>> setEvents() async { 
   if(schedule.isEmpty){
-    schedule = await getSchedule(career);
+    schedule = await getScheduleV2(career);
   }
   events = List.generate(6, (_) => List.generate(30, (_) => null));
-  Random random = Random(DateTime.now().microsecondsSinceEpoch);
   ScriptSelector scriptSelector = ScriptSelector(); // Singleton instance
   Weights weights = Weights(startHour, endHour, semester);
   List<int> weightsList = weights.calculateWeight(schedule);
-  List<List<dynamic>> classes = await scriptSelector.weightedRandomSelection(schedule,random.nextInt(12)+1 , weightsList);
+  List<List<dynamic>> classes = await scriptSelector.weightedRandomSelection(schedule,subjectsNumber, weightsList);
   List<int> indexOfDays = [3, 6, 9];
   for (List<dynamic> subject in classes) {
     for (int day in indexOfDays) {

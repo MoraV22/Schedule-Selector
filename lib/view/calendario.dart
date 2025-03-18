@@ -85,6 +85,17 @@ class _CalendarioState extends State<Calendario> {
         backgroundColor: Colors.blueAccent,
         actions: [
           IconButton(
+            icon: const Icon(Icons.save),
+            tooltip: 'Save/Unsave',
+            onPressed: () {
+              _saveUnsave();
+              // Placeholder for save functionality
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Save button pressed')),
+              );
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.arrow_back), // Left arrow
             tooltip: 'Previous',
             onPressed: () {
@@ -105,24 +116,7 @@ class _CalendarioState extends State<Calendario> {
             tooltip: 'Refresh Calendar',
             onPressed: _refreshEvents,
           ),
-          IconButton(
-            icon: const Icon(Icons.filter_list),
-            tooltip: 'Filters',
-            onPressed: () {
-              Navigator.pushNamed(context, "/filters");
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.save),
-            tooltip: 'Save/Unsave',
-            onPressed: () {
-              _saveUnsave();
-              // Placeholder for save functionality
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Save button pressed')),
-              );
-            },
-          ),
+          
         ],
       ),
       body: Padding(
