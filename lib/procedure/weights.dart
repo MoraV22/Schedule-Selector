@@ -1,79 +1,59 @@
 // ignore_for_file: avoid_print 
+import 'package:horario/data/join_data.dart';
 
-import 'package:intl/intl.dart';
-// ignore: unused_import
-import '../data/join_data.dart';
+import 'strong_constraints.dart';
 
+  class Weights{
+  Weights(this.startPreference, this.endPreference, this.semester);
 
-//puctuation of teachers ICO 01/01/2025 of fourth, fifth and sixth
-Map<String, int> teacherRatings = {
-  'Chavez':-99999999999999
-};
+  late String startPreference;
+  late String endPreference;
+  late int semester;
+  
+  List<int> semesterRange(){
+    return List<int>.generate(4, (index) => semester+index);
+  }
 
 //weight as how preferable is a class with knowledge of hours and everything else to be considered
-Map<int,List<dynamic>> calculateWeight(List<List<dynamic>> schedule) {
+List<int> calculateWeight(List<List<dynamic>> schedule) {
   var weights = List<int>.filled(schedule.length,0,growable: false);
-  for(var subject in schedule){
-  int index=schedule.indexOf(subject);
-  String teacher = subject[2];  // Assuming the teacher is in the second index
-  for (String key in teacherRatings.keys){
-      if(teacher.contains(key.toUpperCase())){
-        weights[index]+=teacherRatings[key]!;
-        break;
-      }
+  for (var subject in schedule){
+    int weight = 0;
+    var semesters=semesterRange();
+    List comparationSubject = [null,null,null,
+      subject.length > 3 ? subject[3] : null,
+      startPreference,
+      endPreference,
+      subject.length > 6 ? subject[6] : null,
+      startPreference,
+      endPreference,
+      subject.length > 9 ? subject[9] : null,
+      startPreference,
+      endPreference
+    ];
+    if(semesters.contains(subject[0])){
+      weight+=5;
+    }
+    if(overlappingCheck(subject, comparationSubject)){
+      weight+=5;
+    }
+    weights[schedule.indexOf(subject)]=weight;
   }
-DateFormat format = DateFormat("HH:mm");
-
-DateTime start1 = format.parse(subject[4]);
-DateTime end1 = format.parse(subject[5]);
-
-// Handle potential null values and out-of-bounds indexes for the second set of times
-DateTime start2 =  start1;
-DateTime end2 = end1;
-if(subject.length>7){
-  DateTime start2=format.parse(subject[8]);
-  DateTime end2=format.parse(subject[9]);
-
+  return weights;
 }
 
-
-// Check the class time (e.g., prefer classes earlier in the day)
-if (start1.isAfter(format.parse("08:59")) && end1.isBefore(format.parse("15:01")) &&
-start2.isAfter(format.parse("08:59")) && end2.isBefore(format.parse("15:01"))) {
-  weights[index] += 100;
-}
-
-
-if(subject[0]=="4"){
-      weights[index]+=100;
-}else if(subject[0]=="5"){
-      weights[index]+=50;
-}
-
-String mode=subject[6];
-if(mode.contains("MEDIACION") || mode.contains("PARALELO") ){
-    weights[index]-=70;
-}
-
-if(subject.length>7){
-  mode=subject[10];
-  if(mode.contains("MEDIACION") || mode.contains("PARALELO") ){
-    weights[index]-=70;
-}
-}
-
-  }
-Map<int,List<dynamic>> relations = Map.fromIterables(weights,schedule);
-  return relations;
 }
 
 void main() async{
-  var schedule=await getSchedule("ICO");
-  var weights= calculateWeight(schedule);
-  for(var subject in schedule){
-    print(subject);
-    print(weights[schedule.indexOf(subject)]);
-    print("");
+  Weights weights = Weights("11:00", "17:00", 4);
+    var stopwatch = Stopwatch()..start(); 
+  var schedule = await getSchedule("ICO");
+  var weightsList = weights.calculateWeight(schedule);
+    stopwatch.stop();
+  for(int i=0;i<schedule.length;i++){
+    print("${schedule[i][1]}: ${weightsList[i]}");
   }
+    print('executed in ${stopwatch.elapsedMilliseconds} ms');
+
 }
 

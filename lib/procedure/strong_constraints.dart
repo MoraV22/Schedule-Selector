@@ -47,6 +47,15 @@ String fromStringToDateTime(String time) {
   return time;
 }
 
+String fromDoubleToDateTime(double time) {
+  // Check if the time is a whole number
+  if (time % 1 == 0) {
+    return "${time.toInt()}:00";
+  }else {
+    return "${time.toInt()}:30";
+  }
+}
+
 void main() {
   print(fromStringToDateTime("13:0"));  // Should print "13:00"
   print(fromStringToDateTime("13:30")); // Should print "13:30"

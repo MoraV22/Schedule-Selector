@@ -16,6 +16,7 @@ class SubjectData {
       return json.decode(response.body);
     } else {
       print("Failed in subjectsByCareer https request");
+      print(career);
       return null;
     }
   }
@@ -27,6 +28,7 @@ class SubjectData {
       return json.decode(response.body);
     } else {
       print("Failed in teachersByRFC https request");
+      print(rfc);
       return null;
     }
   }
@@ -38,6 +40,7 @@ class SubjectData {
       return json.decode(response.body);
     } else {
       print("Failed in scheduleByKeySubject https request");
+      print(key);
       return null;
     }
   }

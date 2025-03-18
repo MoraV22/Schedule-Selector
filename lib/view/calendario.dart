@@ -10,7 +10,9 @@ class Calendario extends StatefulWidget {
 
 class _CalendarioState extends State<Calendario> {
   // List of lists to store schedule events
-  late List<List<String?>> eventos = List.generate(7, (_) => List.filled(30, null));
+  late List<List<String?>> events = List.generate(7, (_) => List.filled(30, null));
+  late List<List<List<String?>>> favorites=[];
+  int favoriteIndex=0;
 
   @override
   void initState() {
@@ -20,13 +22,45 @@ class _CalendarioState extends State<Calendario> {
   // Function to refresh events
   void _refreshEvents() async {
     // Perform asynchronous work first
-    var newEventos = await fromScheduletoEvents();
+    Parse parse = Parse();
+    if(events==parse.getEvents()){
+      await parse.setEvents();
+    }
+    var newEventos = parse.getEvents();
 
     // Update the state synchronously
     setState(() {
-      eventos = newEventos;
+      events = newEventos;
     });
   }
+
+  void _saveUnsave() {
+    if(favorites.contains(events)){
+      favorites.remove(events);
+    }else{
+      favorites.add(events);
+    }
+          favoriteIndex=favorites.length-1;
+  }
+
+  void _nextFavorite(){
+    if(favoriteIndex<favorites.length-1){
+      favoriteIndex++;
+      setState(() {
+        events=favorites[favoriteIndex];
+      });
+    }
+  }
+  
+  void _previousFavorite(){
+    if(favoriteIndex>0){
+      favoriteIndex--;
+      setState(() {
+        events=favorites[favoriteIndex];
+      });
+    }
+  }
+  
 
   @override
   Widget build(BuildContext context) {
@@ -51,9 +85,43 @@ class _CalendarioState extends State<Calendario> {
         backgroundColor: Colors.blueAccent,
         actions: [
           IconButton(
+            icon: const Icon(Icons.arrow_back), // Left arrow
+            tooltip: 'Previous',
+            onPressed: () {
+              // Add functionality for the left arrow button
+            
+              _previousFavorite();
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.arrow_forward), // Right arrow
+            tooltip: 'Next',
+            onPressed: () {
+              _nextFavorite();
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Refresh Calendar',
             onPressed: _refreshEvents,
+          ),
+          IconButton(
+            icon: const Icon(Icons.filter_list),
+            tooltip: 'Filters',
+            onPressed: () {
+              Navigator.pushNamed(context, "/filters");
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.save),
+            tooltip: 'Save/Unsave',
+            onPressed: () {
+              _saveUnsave();
+              // Placeholder for save functionality
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Save button pressed')),
+              );
+            },
           ),
         ],
       ),
@@ -122,7 +190,7 @@ class _CalendarioState extends State<Calendario> {
                       Expanded(
                         child: Row(
                           children: List.generate(dias.length, (diaIndex) {
-                            String? evento = eventos[diaIndex][index];
+                            String? evento = events[diaIndex][index];
                             return Expanded(
                               child: Container(
                                 padding: const EdgeInsets.all(4),

@@ -1,9 +1,10 @@
 // ignore_for_file: avoid_print
 
 import 'dart:math';
+import 'package:horario/procedure/weights.dart';
+
 import 'strong_constraints.dart';
 import '../data/join_data.dart';
-import 'weights.dart';
 
 void checkMethods(List<List<dynamic>> schedule) {
   for (var subject1 in schedule) {
@@ -29,25 +30,9 @@ void checkMethods(List<List<dynamic>> schedule) {
 }
 
 class ScriptSelector {
-  static final ScriptSelector _instance = ScriptSelector._internal();
-  List<List<dynamic>> schedule = [];
 
-  // Private constructor for singleton
-  ScriptSelector._internal();
-
-  // Factory constructor to return the same instance
-  factory ScriptSelector() {
-    return _instance;
-  }
-
-  void setSchedule(List<List<dynamic>> schedule) {
-    this.schedule = schedule;
-  }
-
-  Future<List<List<dynamic>>> selectClassesRandomly(int classNumber) async {
-    if (schedule.isEmpty) {
-      schedule = await getSchedule("ICO");
-    }
+  Future<List<List<dynamic>>> selectClassesRandomly(List<List<dynamic>> schedule,int classNumber) async {
+    
     // Set the random seed using the current time in microseconds
     var random = Random(DateTime.now().microsecondsSinceEpoch);
 
@@ -74,17 +59,15 @@ class ScriptSelector {
     }
     return classesSelected;
   }
-}
 
-
-//Unused function
-List<List<dynamic>> weightedRandomSelection(List<List<dynamic>> schedule, int size) {
+  Future<List<List<dynamic>>> weightedRandomSelection(List<List<dynamic>> schedule,int size,List<int> weights) async{
+  if (schedule.isEmpty) {
+      schedule = await getSchedule("ICO");
+    }
   List<List<dynamic>> selectedClasses = [];
   Random rand = Random();
 
   // Precompute weights
-  List<int> weights = calculateWeight(schedule).keys.toList();
-  //addind the soft constraint of, of which semester if preferable choose classes
 
   int totalWeight = weights.reduce((a, b) => a + b);
 
@@ -128,6 +111,11 @@ List<List<dynamic>> weightedRandomSelection(List<List<dynamic>> schedule, int si
   return selectedClasses;
 }
 
+}
+
+
+//Unused function
+/*
 List<List<dynamic>> weightedOnlySelection(List<List<dynamic>> schedule, int size) {
   List<List<dynamic>> selectedClasses = [];
   Map<int,List<dynamic>> relations = calculateWeight(schedule);
@@ -149,11 +137,14 @@ List<List<dynamic>> weightedOnlySelection(List<List<dynamic>> schedule, int size
   }
   return selectedClasses;
 }
-
+*/
 void main() async{
+  var schedule = await getSchedule("ICO");
   ScriptSelector scriptSelector = ScriptSelector();
-  var classes = await scriptSelector.selectClassesRandomly(Random().nextInt(12) + 1);
+  Weights weights = Weights("11:00", "17:00", 1);
+  List<int> weightsList = weights.calculateWeight(schedule);
+  List<List<dynamic>> classes = await scriptSelector.weightedRandomSelection(schedule, 12, weightsList);
   for (var subject in classes) {
-    print("Class ${classes.indexOf(subject)+1} is\n$subject\n");
+    print(subject);
   }
 }

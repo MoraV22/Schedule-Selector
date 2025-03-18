@@ -1,11 +1,59 @@
 // ignore_for_file: avoid_print
 import 'dart:math';
 import 'package:horario/procedure/script_selector.dart';
+import 'package:horario/procedure/weights.dart';
+import 'package:horario/data/join_data.dart';
 
-Future<List<List<String?>>> fromScheduletoEvents() async { 
-  ScriptSelector scriptSelector = ScriptSelector(); // Singleton instance
-  List<List<dynamic>> classes = await scriptSelector.selectClassesRandomly(Random().nextInt(12) + 1);
+class Parse{
+  // Private constructor for singleton
+    static final Parse _instance = Parse._internal();
+
+  Parse._internal();
+
+  // Factory constructor to return the same instance
+  factory Parse() {
+    return _instance;
+  }
+  List<List<dynamic>> schedule = [];
+  void setSchedule(List<List<dynamic>> schedule) {
+    this.schedule = schedule;
+  }
+
   List<List<String?>> events = List.generate(6, (_) => List.generate(30, (_) => null));
+  List<List<String?>> getEvents() {
+    return events;
+  }
+  late String career;
+  late String startHour; 
+  late String endHour; 
+  late int semester;
+  void setCareer(String career) {
+    this.career = career;
+  }
+
+  void setStartHour(String startHour) {
+    this.startHour = startHour;
+  }
+
+  void setEndHour(String endHour) {
+    this.endHour = endHour;
+  }
+
+  void setSemester(int semester) {
+    this.semester = semester;
+  }
+
+
+Future<List<List<String?>>> setEvents() async { 
+  if(schedule.isEmpty){
+    schedule = await getSchedule(career);
+  }
+  events = List.generate(6, (_) => List.generate(30, (_) => null));
+  Random random = Random(DateTime.now().microsecondsSinceEpoch);
+  ScriptSelector scriptSelector = ScriptSelector(); // Singleton instance
+  Weights weights = Weights(startHour, endHour, semester);
+  List<int> weightsList = weights.calculateWeight(schedule);
+  List<List<dynamic>> classes = await scriptSelector.weightedRandomSelection(schedule,random.nextInt(12)+1 , weightsList);
   List<int> indexOfDays = [3, 6, 9];
   for (List<dynamic> subject in classes) {
     for (int day in indexOfDays) {
@@ -47,11 +95,7 @@ void setClass(int column, List<List<String?>> events, String start, String end, 
     events[column][i] = subjectName;
   }
 }
-
+}
 void main() async {
-  List<List<String?>> events = await fromScheduletoEvents();
-  for (int i = 0; i < events.length; i++) {
-    print(events[i]);
-  }
-  print(events.length);
+  
 }
