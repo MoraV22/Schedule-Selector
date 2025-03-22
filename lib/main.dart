@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:horario/view/calendario.dart';
 import 'package:horario/view/filters.dart';
 
-//base de conocimiento
-//guardar opciones favoritas
+//seriaciones
 void main() {
   runApp(MyApp());
 }

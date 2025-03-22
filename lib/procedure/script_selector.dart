@@ -31,7 +31,7 @@ void checkMethods(List<List<dynamic>> schedule) {
 
 class ScriptSelector {
 
-  Future<List<List<dynamic>>> selectClassesRandomly(List<List<dynamic>> schedule,int classNumber) async {
+  Future<List<List<dynamic>>> selectClassesRandomly(List<List<dynamic>> schedule,int classNumber) async{
     
     // Set the random seed using the current time in microseconds
     var random = Random(DateTime.now().microsecondsSinceEpoch);
@@ -108,39 +108,41 @@ class ScriptSelector {
   return selectedClasses;
 }
 
-}
 
 
-//Unused function
-/*
-List<List<dynamic>> weightedOnlySelection(List<List<dynamic>> schedule, int size) {
+
+Future<List<List<dynamic>>> weightedOnlySelection(List<List<dynamic>> schedule, int size, List<int> weights) async {
   List<List<dynamic>> selectedClasses = [];
-  Map<int,List<dynamic>> relations = calculateWeight(schedule);
-  int keyOfMaxWeight;
-  List<dynamic> testSubject;
-  while (selectedClasses.length < size) {
-    keyOfMaxWeight = relations.keys.reduce((a, b) => a > b ? a : b);
-    testSubject=relations[keyOfMaxWeight]!;
-    for(List<dynamic> loopSubject in selectedClasses){
-      if(!sameSubjectCheck(loopSubject, testSubject)){
-        if(!overlappingCheck(testSubject, loopSubject)){
-          selectedClasses.add(testSubject);
-          relations.remove(keyOfMaxWeight);
+  List<dynamic> maxWeightSubject;
+  while(selectedClasses.length<size){
+    int maxWeight = weights.reduce(max);
+    int maxIndex = weights.indexOf(maxWeight);
+    maxWeightSubject = schedule[maxIndex];
+    bool isValid = true;
+      for(var alreadyInSubject in selectedClasses){
+        if(sameSubjectCheck(maxWeightSubject, alreadyInSubject) || overlappingCheck(maxWeightSubject, alreadyInSubject)){
+          isValid = false;
           break;
         }
       }
-    }  
-  relations.remove(keyOfMaxWeight);
+    
+    if(isValid){
+      selectedClasses.add(maxWeightSubject);
+    }
+          weights[maxIndex] = -1;
+
   }
+ 
   return selectedClasses;
 }
-*/
+}
+
 void main() async{
-  var schedule = await getScheduleV2("ICO");
+  var schedule = await getScheduleV2("ICO","F19");
   ScriptSelector scriptSelector = ScriptSelector();
-  Weights weights = Weights("11:00", "17:00", 1);
+  Weights weights = Weights("11:00", "17:00", 4);
   List<int> weightsList = weights.calculateWeight(schedule);
-  List<List<dynamic>> classes = await scriptSelector.weightedRandomSelection(schedule, 12, weightsList);
+  List<List<dynamic>> classes = await scriptSelector.weightedOnlySelection(schedule, 8, weightsList);
   for (var subject in classes) {
     print(subject);
   }

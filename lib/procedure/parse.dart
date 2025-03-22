@@ -3,9 +3,9 @@ import 'package:horario/procedure/script_selector.dart';
 import 'package:horario/procedure/weights.dart';
 import 'package:horario/data/join_data.dart';
 
-class Parse{
+class Parse {
   // Private constructor for singleton
-    static final Parse _instance = Parse._internal();
+  static final Parse _instance = Parse._internal();
 
   Parse._internal();
 
@@ -13,6 +13,7 @@ class Parse{
   factory Parse() {
     return _instance;
   }
+
   List<List<dynamic>> schedule = [];
   void setSchedule(List<List<dynamic>> schedule) {
     this.schedule = schedule;
@@ -22,12 +23,21 @@ class Parse{
   List<List<String?>> getEvents() {
     return events;
   }
-  late String career;
-  late String startHour; 
-  late String endHour; 
+
+  String career = ""; // Initialize with a default value
+  late String startHour;
+  late String endHour;
   late int semester;
   late int subjectsNumber;
+  late String studyPlan="";
+  late bool change = false;
+
   void setCareer(String career) {
+    if (this.career != career) {
+      change = true;
+    } else {
+      change = false;
+    }
     this.career = career;
   }
 
@@ -42,62 +52,73 @@ class Parse{
   void setSemester(int semester) {
     this.semester = semester;
   }
+
   void setSubjectsNumber(int subjectsNumber) {
     this.subjectsNumber = subjectsNumber;
   }
 
-
-Future<List<List<String?>>> setEvents() async { 
-  if(schedule.isEmpty){
-    schedule = await getScheduleV2(career);
+  void setStudyPlan(String studyPlan) { 
+    if (this.studyPlan != studyPlan) {
+      change = true;
+    } else {
+      change = false;
+    }
+    this.studyPlan = studyPlan;
   }
-  events = List.generate(6, (_) => List.generate(30, (_) => null));
-  ScriptSelector scriptSelector = ScriptSelector(); // Singleton instance
-  Weights weights = Weights(startHour, endHour, semester);
-  List<int> weightsList = weights.calculateWeight(schedule);
-  List<List<dynamic>> classes = await scriptSelector.weightedRandomSelection(schedule,subjectsNumber, weightsList);
-  List<int> indexOfDays = [3, 6, 9];
-  for (List<dynamic> subject in classes) {
-    for (int day in indexOfDays) {
-      if (subject.length > day + 1) {
-        String start = subject[day + 1];
-        String end = subject[day + 2];
-        String subjectName = "Semestre:${subject[0]}\n${subject[1]}\n${subject[2]}";
-        int column = subject[day];
-        setClass(column - 1, events, start, end, subjectName);
+
+  Future<List<List<String?>>> setEvents() async {
+    if (schedule.isEmpty || change) {
+      schedule = await getScheduleV2(career, studyPlan);
+      change=false;
+    }
+    events = List.generate(6, (_) => List.generate(30, (_) => null));
+    ScriptSelector scriptSelector = ScriptSelector(); // Singleton instance
+    Weights weights = Weights(startHour, endHour, semester);
+    List<int> weightsList = weights.calculateWeight(schedule);
+    List<List<dynamic>> classes = await scriptSelector.weightedRandomSelection(schedule, subjectsNumber, weightsList);
+    List<int> indexOfDays = [3, 6, 9];
+    for (List<dynamic> subject in classes) {
+      for (int day in indexOfDays) {
+        if (subject.length > day + 1) {
+          String start = subject[day + 1];
+          String end = subject[day + 2];
+          String subjectName = "Semestre:${subject[0]}\n${subject[1]}\n${subject[2]}";
+          int column = subject[day];
+          setClass(column - 1, events, start, end, subjectName);
+        }
       }
     }
+    return events;
   }
-  return events;
-}
 
-int timeToIndex(String time) {
-  List<String> parts = time.split(':');
-  int hour = int.parse(parts[0]);
-  int minute = int.parse(parts[1]);
+  int timeToIndex(String time) {
+    List<String> parts = time.split(':');
+    int hour = int.parse(parts[0]);
+    int minute = int.parse(parts[1]);
 
-  // Assuming the schedule starts at 7:00 AM and each interval is 30 minutes
-  int startHour = 7;
-  int index = (hour - startHour) * 2 + (minute ~/ 30);
-  return index;
-}
+    // Assuming the schedule starts at 7:00 AM and each interval is 30 minutes
+    int startHour = 7;
+    int index = (hour - startHour) * 2 + (minute ~/ 30);
+    return index;
+  }
 
-String truncateString(String str, int maxLength) {
-  if (str.length <= maxLength) {
-    return str;
-  } else {
-    return '${str.substring(0, maxLength)}...';
+  String truncateString(String str, int maxLength) {
+    if (str.length <= maxLength) {
+      return str;
+    } else {
+      return '${str.substring(0, maxLength)}...';
+    }
+  }
+
+  void setClass(int column, List<List<String?>> events, String start, String end, String subjectName) {
+    int startIndex = timeToIndex(start);
+    int endIndex = timeToIndex(end);
+    for (int i = startIndex; i < endIndex; i++) {
+      events[column][i] = subjectName;
+    }
   }
 }
 
-void setClass(int column, List<List<String?>> events, String start, String end, String subjectName) {
-  int startIndex = timeToIndex(start);
-  int endIndex = timeToIndex(end);
-  for (int i = startIndex; i < endIndex; i++) {
-    events[column][i] = subjectName;
-  }
-}
-}
 void main() async {
   
 }

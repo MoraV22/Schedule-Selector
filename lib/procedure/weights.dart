@@ -32,10 +32,11 @@ List<int> calculateWeight(List<List<dynamic>> schedule) {
       endPreference
     ];
     if(semesters.contains(subject[0])){
-      weight+=5;
+      int weightMultiplier = 4-(semesters.indexOf(subject[0]));
+      weight+=3*weightMultiplier;
     }
     if(overlappingCheck(subject, comparationSubject)){
-      weight+=5;
+      weight+=10;
     }
     weights[schedule.indexOf(subject)]=weight;
   }
@@ -47,7 +48,7 @@ List<int> calculateWeight(List<List<dynamic>> schedule) {
 void main() async{
   Weights weights = Weights("11:00", "17:00", 4);
     var stopwatch = Stopwatch()..start(); 
-  var schedule = await getScheduleV2("ICO");
+  var schedule = await getScheduleV2("ICO","F19");
   var weightsList = weights.calculateWeight(schedule);
     stopwatch.stop();
   for(int i=0;i<schedule.length;i++){

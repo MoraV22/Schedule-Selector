@@ -9,32 +9,49 @@ class FiltersView extends StatelessWidget {
   Widget build(BuildContext context) {
     final formKey = GlobalKey<FormState>();
     String? selectedCareer;
-
+    bool proceed=false;
     // Initialize the ranges with their minimum and maximum limits.
     RangeValues selectedHourRange = const RangeValues(7, 21);
     int selectedSemester = 1;
     int selectedSubjects = 1;
+    String? selectedStudyPlan="";
 
     void setFilters() async {
       // Set the filters
       final parse = Parse();
+      proceed=true;
       parse.setCareer(selectedCareer!);
       parse.setStartHour(fromDoubleToDateTime(selectedHourRange.start));
       parse.setEndHour(fromDoubleToDateTime(selectedHourRange.end));
       parse.setSemester(selectedSemester);
       parse.setSubjectsNumber(selectedSubjects);
+      parse.setStudyPlan(selectedStudyPlan!);
       await parse.setEvents();
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Filters'),
+        title: const Text('Filtros'),
         backgroundColor: Colors.blueAccent,
         actions: [
           IconButton(
             icon: const Icon(Icons.calendar_today),
             onPressed: () {
-              Navigator.pushNamed(context, '/calendario');
+              if(proceed){
+                Navigator.pushNamed(context, '/calendario');
+              }else{
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Por favor, confirma tus filtros antes de continuar',
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                    backgroundColor: Colors.redAccent,
+                    margin: const EdgeInsets.all(16),
+                  ),
+                );
+
+              }
             },
           ),
         ],
@@ -62,13 +79,13 @@ class FiltersView extends StatelessWidget {
                 children: [
                   // Career Dropdown
                   const Text(
-                    'Select your career:',
+                    'Selecciona tu carrera:',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     decoration: InputDecoration(
-                      labelText: 'Career',
+                      labelText: 'Carrera',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -87,13 +104,51 @@ class FiltersView extends StatelessWidget {
                       selectedCareer = value;
                     },
                     validator: (value) =>
-                        value == null ? 'Please select a career' : null,
+                        value == null ? 'Por favor, selecciona tu carrera' : null,
                   ),
                   const SizedBox(height: 24),
+                  Text(
+                    'Selecciona tu plan de estudios:',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    decoration: InputDecoration(
+                      labelText: 'Plan de estudios',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 16),
+                    ),
+                    items: ['F3',"F19","F24"]
+                        .map(
+                          (plan) => DropdownMenuItem(
+                            value: plan,
+                            child: Text(plan),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      selectedStudyPlan = value;
+                    },
+                    validator: (value) {
+                      if (value == null) {
+                        return 'Por favor, selecciona un plan de estudios';
+                      }else if(value=="F3" &&(selectedCareer=="IIA"||selectedCareer=="ISES")){
+                        return 'El plan de estudios $value no esta disponible para la carrera seleccionada';
+                      }else if(value=="F19" &&(selectedCareer=="IIA")){
+                        return 'El plan de estudios $value no esta disponible para la carrera seleccionada';
+                      }else if(value=="F24" &&(selectedCareer=="ICO"||selectedCareer=="IEL"||selectedCareer=="IME"||selectedCareer=="ICI")){
+                        return 'El plan de estudios $value no esta disponible para la carrera seleccionada';
+                      }
+                      return null;
+                    }
+                  ),
 
                   // Hours Range Slider
                   const Text(
-                    'Select your preferred hour range (7:00 to 21:00):',
+                    'Selecciona tu rango de horario deseado (7:00 a 21:00):',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   StatefulBuilder(
@@ -135,15 +190,15 @@ class FiltersView extends StatelessWidget {
 
                   // Semester Input Field
                   const Text(
-                    'Enter your semester (1 to 9):',
+                    'Ingresa tu semestre:',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: 'Semester',
-                      hintText: 'Enter a number between 1 and 9',
+                      labelText: 'Semestre',
+                      hintText: 'Ingresa un semestre válido',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -152,11 +207,11 @@ class FiltersView extends StatelessWidget {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a semester';
+                        return 'Por favor, selecciona un semestre';
                       }
                       final intValue = int.tryParse(value);
                       if (intValue == null || intValue < 1 || intValue > 9) {
-                        return 'Please enter a valid number between 1 and 9';
+                        return 'Por favor, selecciona un semestre válido';
                       } else {
                         selectedSemester = intValue;
                       }
@@ -167,33 +222,32 @@ class FiltersView extends StatelessWidget {
 
                   // Subjects Input Field
                   const Text(
-                    'How many subjects do you want to take?',
+                    '¿Cuántas materias quires tener este semestre?',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
-                  TextFormField(
-                    keyboardType: TextInputType.number,
+
+                  DropdownButtonFormField<String>(
                     decoration: InputDecoration(
-                      labelText: 'Subjects',
-                      hintText: 'Enter a number between 1 and 12',
+                      labelText: 'Selecciona cuantas materias quieres tomar',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 16),
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter number of subjects';
-                      }
-                      final intValue = int.tryParse(value);
-                      if (intValue == null || intValue < 1 || intValue > 12) {
-                        return 'Please enter a valid number between 1 and 12';
-                      } else {
-                        selectedSubjects = intValue;
-                      }
-                      return null;
+                        items: ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+                        .map(
+                          (subjects) => DropdownMenuItem(
+                            value: subjects,
+                            child: Text(subjects),
+                          ),
+                        ).toList(),
+                    onChanged: (value) {
+                      selectedSubjects = int.parse(value!);
                     },
+                    validator: (value) =>
+                        value == null ? 'Por favor, un número de materias' : null,
                   ),
                   const SizedBox(height: 24),
 
@@ -216,7 +270,7 @@ class FiltersView extends StatelessWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Career: $selectedCareer, Hours: ${selectedHourRange.start.round()} - ${selectedHourRange.end.round()}, Semester: $selectedSemester, Subjects: $selectedSubjects',
+                                'Carrera: $selectedCareer, Horas: ${selectedHourRange.start.round()} - ${selectedHourRange.end.round()}, Semestre: $selectedSemester, Materias: $selectedSubjects, Plan de estudios: $selectedStudyPlan',
                               ),
                               behavior: SnackBarBehavior.floating,
                               backgroundColor: Colors.blueAccent,
@@ -225,7 +279,7 @@ class FiltersView extends StatelessWidget {
                           );
                         }
                       },
-                      child: const Text('Submit', style: TextStyle(color: Colors.white)),
+                      child: const Text('Confirmar', style: TextStyle(color: Colors.white)),
                     ),
                   ),
                 ],
