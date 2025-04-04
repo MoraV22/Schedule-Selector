@@ -64,7 +64,7 @@ class SubjectData {
 }
 void main () async{
   var subjectData = SubjectData();
-  var careerSubjects = await subjectData.scheduleByKeySubject("LINC01");
+  var careerSubjects = await subjectData.subjectsByCareer("ICO");
   careerSubjects = careerSubjects['data'];
   for (var subject in careerSubjects) {
     print(subject);

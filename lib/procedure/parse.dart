@@ -2,7 +2,7 @@
 import 'package:horario/procedure/script_selector.dart';
 import 'package:horario/procedure/weights.dart';
 import 'package:horario/data/join_data.dart';
-
+import 'package:horario/data/subject_data.dart';
 class Parse {
   // Private constructor for singleton
   static final Parse _instance = Parse._internal();
@@ -24,13 +24,14 @@ class Parse {
     return events;
   }
 
-  String career = ""; // Initialize with a default value
+  String career = "ICO"; // Initialize with a default value
   late String startHour;
   late String endHour;
-  late int semester;
+  late int? semester;
   late int subjectsNumber;
-  late String studyPlan="";
+  late String studyPlan="F19";
   late bool change = false;
+  late List<dynamic> preSelectedSubjects=[];
 
   void setCareer(String career) {
     if (this.career != career) {
@@ -39,6 +40,10 @@ class Parse {
       change = false;
     }
     this.career = career;
+  }
+
+  void setPreSelectedSubjects(List<dynamic> preSelectedSubjects){
+    this.preSelectedSubjects=preSelectedSubjects;
   }
 
   void setStartHour(String startHour) {
@@ -73,9 +78,9 @@ class Parse {
     }
     events = List.generate(6, (_) => List.generate(30, (_) => null));
     ScriptSelector scriptSelector = ScriptSelector(); // Singleton instance
-    Weights weights = Weights(startHour, endHour, semester);
+    Weights weights = Weights(startHour, endHour,null);
     List<int> weightsList = weights.calculateWeight(schedule);
-    List<List<dynamic>> classes = await scriptSelector.weightedRandomSelection(schedule, subjectsNumber, weightsList);
+    List<List<dynamic>> classes = await scriptSelector.preSelectedWeightedRandomSelection(schedule, subjectsNumber, weightsList,preSelectedSubjects);
     List<int> indexOfDays = [3, 6, 9];
     for (List<dynamic> subject in classes) {
       for (int day in indexOfDays) {
@@ -117,8 +122,29 @@ class Parse {
       events[column][i] = subjectName;
     }
   }
+
+  Future<List<dynamic>> getSubjects() async{
+    SubjectData subjectData = SubjectData();
+    var careerSubjectsResponse = await subjectData.subjectsByCareerAndStudyPlan(career, studyPlan);
+    careerSubjectsResponse = careerSubjectsResponse['data'];
+    List<dynamic> subject = [];
+    List<dynamic> selected=[];
+    for (var subjectTest in careerSubjectsResponse) {
+      subject.add(subjectTest['clave']);
+      subject.add(subjectTest['nombre']);
+      subject.add(subjectTest['periodo']);
+      selected.add(subject);
+      subject = [];
+      
+    }
+    return selected;
+  }
 }
 
 void main() async {
-  
+  Parse parse = Parse();
+var p =await parse.getSubjects();
+  for(var f in p){
+    print(f);
+  }
 }

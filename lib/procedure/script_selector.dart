@@ -2,7 +2,6 @@
 
 import 'dart:math';
 import 'package:horario/procedure/weights.dart';
-
 import 'strong_constraints.dart';
 import '../data/join_data.dart';
 
@@ -108,42 +107,120 @@ class ScriptSelector {
   return selectedClasses;
 }
 
-
-
-
-Future<List<List<dynamic>>> weightedOnlySelection(List<List<dynamic>> schedule, int size, List<int> weights) async {
-  List<List<dynamic>> selectedClasses = [];
-  List<dynamic> maxWeightSubject;
-  while(selectedClasses.length<size){
-    int maxWeight = weights.reduce(max);
-    int maxIndex = weights.indexOf(maxWeight);
-    maxWeightSubject = schedule[maxIndex];
-    bool isValid = true;
-      for(var alreadyInSubject in selectedClasses){
-        if(sameSubjectCheck(maxWeightSubject, alreadyInSubject) || overlappingCheck(maxWeightSubject, alreadyInSubject)){
-          isValid = false;
-          break;
-        }
-      }
-    
-    if(isValid){
-      selectedClasses.add(maxWeightSubject);
+int randomWeightedSelection(List<int> weights) {
+  Random rand = Random();
+  int totalWeight = weights.reduce((a, b) => a + b);
+  int randomValue = rand.nextInt(totalWeight);
+  int runningTotal = 0;
+  for (int i = 0; i < weights.length; i++) {
+    runningTotal += weights[i];
+    if (randomValue < runningTotal) {
+      return i;
     }
-          weights[maxIndex] = -1;
-
   }
- 
+  var maxWeight = weights.reduce(max);
+  return weights.indexOf(maxWeight);
+
+}
+
+  Future<List<List<dynamic>>> preSelectedWeightedRandomSelection(
+  List<List<dynamic>> schedule,
+  int size,
+  List<int> weights,
+  List<dynamic> preSelected,
+) async {
+  List<List<dynamic>> selectedClasses = [];
+  // Using a Set for faster "contains" checks.
+  Set<dynamic> bannedSubjects = {};
+  const int maxAttempts = 1000; // Limit to prevent infinite loops.
+
+  // Process preselected classes first.
+  for (var pre in preSelected) {
+    int attempts = 0;
+    bool found = false;
+    // Loop until we find a valid candidate for the preselected subject.
+    while (!found && attempts < maxAttempts) {
+      attempts++;
+      int index = maxWeightSubject(weights, schedule, pre[1]);
+      var candidate = schedule[index];
+      // Check if candidate is valid and not already banned.
+      if (checkSubject(selectedClasses, candidate) && !bannedSubjects.contains(candidate)) {
+        selectedClasses.add(candidate);
+        bannedSubjects.add(candidate);
+        found = true;
+        // Mark the weight as used.
+        weights[index] = -1;
+      } else {
+        // Ban this candidate and mark its weight as used.
+        bannedSubjects.add(candidate);
+        weights[index] = -1;
+      }
+    }
+    // If no valid candidate was found, consider how to handle it:
+    if (!found) {
+      print("Warning: Unable to select a valid preselected subject for ${pre[1]} after many attempts.");
+      // Optionally, you can decide to break out or continue.
+    }
+  }
+
+  // Reset attempts for the random selection loop.
+  int attempts = 0;
+  while (selectedClasses.length < size && attempts < maxAttempts) {
+    attempts++;
+    int index = randomWeightedSelection(weights);
+    var candidate = schedule[index];
+    // Only add if the candidate passes the checks.
+    if (checkSubject(selectedClasses, candidate) && !bannedSubjects.contains(candidate)) {
+      selectedClasses.add(candidate);
+    }
+    bannedSubjects.add(candidate);
+    weights[index] = -1;
+  }
+
+  // Optionally, if attempts reached maxAttempts and size wasn't reached,
+  // you could either return what you've got or throw an error.
+  if (selectedClasses.length < size) {
+    print("Warning: Could only select ${selectedClasses.length} classes out of $size.");
+  }
+
   return selectedClasses;
 }
+
+  int maxWeightSubject(List<int> weights,List<List<dynamic>> schedule, String name){
+    int max=0,index=0;
+    for(int i=0;i<schedule.length;i++){
+      if(schedule[i][1]==name){
+        if(weights[i]>max){
+          max=weights[i];
+          index=i;
+        }
+      }
+    }
+    return index;
+  }
+
+  bool checkSubject(var subjects,var subject1){
+    for(var subject in subjects){
+      if(sameSubjectCheck(subject1, subject) || overlappingCheck(subject1, subject)){
+        return false;
+      }
+    }
+    return true;
+  }
 }
 
 void main() async{
-  var schedule = await getScheduleV2("ICO","F19");
   ScriptSelector scriptSelector = ScriptSelector();
-  Weights weights = Weights("11:00", "17:00", 4);
-  List<int> weightsList = weights.calculateWeight(schedule);
-  List<List<dynamic>> classes = await scriptSelector.weightedOnlySelection(schedule, 8, weightsList);
-  for (var subject in classes) {
+  var schedule=await getScheduleV2("ICO", "F19");
+  print("Schedule");
+  var weights = Weights("10:00", "17:00", null);
+  var weightsList = weights.calculateWeight(schedule);
+  var preSelected=[];
+  preSelected.add(schedule[0]);
+  preSelected.add(schedule[6]);
+  var selectedClasses = await scriptSelector.preSelectedWeightedRandomSelection(schedule, 5, weightsList, preSelected);
+  print("Selected Classes:");
+  for (var subject in selectedClasses) {
     print(subject);
   }
 }

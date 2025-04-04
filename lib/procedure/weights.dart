@@ -4,14 +4,18 @@ import 'package:horario/data/join_data.dart';
 import 'strong_constraints.dart';
 
   class Weights{
-  Weights(this.startPreference, this.endPreference, this.semester);
+  Weights(this.startPreference, this.endPreference, int? semester);
 
   late String startPreference;
   late String endPreference;
-  late int semester;
+  int? semester;
   
   List<int> semesterRange(){
-    return List<int>.generate(4, (index) => semester+index);
+    if(semester!=null){
+    return List<int>.generate(4, (index) => semester!+index);
+    }else{
+      return List<int>.generate(10, (index)=> index);
+    }
   }
 
 //weight as how preferable is a class with knowledge of hours and everything else to be considered
@@ -32,7 +36,8 @@ List<int> calculateWeight(List<List<dynamic>> schedule) {
       endPreference
     ];
     if(semesters.contains(subject[0])){
-      int weightMultiplier = 4-(semesters.indexOf(subject[0]));
+      //int weightMultiplier = 4-(semesters.indexOf(subject[0]));
+      int weightMultiplier=1;
       weight+=3*weightMultiplier;
     }
     if(overlappingCheck(subject, comparationSubject)){
@@ -43,10 +48,12 @@ List<int> calculateWeight(List<List<dynamic>> schedule) {
   return weights;
 }
 
+
+
 }
 
 void main() async{
-  Weights weights = Weights("11:00", "17:00", 4);
+  Weights weights = Weights("11:00", "17:00",null);
     var stopwatch = Stopwatch()..start(); 
   var schedule = await getScheduleV2("ICO","F19");
   var weightsList = weights.calculateWeight(schedule);

@@ -38,7 +38,7 @@ Future<List<List<dynamic>>> getScheduleV2(String career,String studyPlan) async 
   List<List<dynamic>> schedule = [];
 
   // Batch size limits the number of subjects processed concurrently.
-  const int batchSize = 7;
+  const int batchSize = 5;
   for (int i = 0; i < careerSubjects.length; i += batchSize) {
     // Create a batch of subjects.
     var batch = careerSubjects.sublist(
@@ -116,7 +116,7 @@ Future<List<List<dynamic>>> getScheduleV3(String career) async {
 
 void main() async {
   var stopwatch = Stopwatch()..start();
-  var schedule = await getScheduleV3("ICO");
+  var schedule = await getScheduleV2("ICO", "F19");
   stopwatch.stop();
   print('getSchedule executed in ${stopwatch.elapsedMilliseconds} ms');
   for (var row in schedule) {
