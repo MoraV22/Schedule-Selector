@@ -27,12 +27,19 @@ class Parse {
   String career = "ICO"; // Initialize with a default value
   late String startHour;
   late String endHour;
-  late int? semester;
   late int subjectsNumber;
+  late String? period="";
+  late List<int> semesters = [];
   late String studyPlan="F19";
   late bool change = false;
   late List<dynamic> preSelectedSubjects=[];
 
+  String getStartHour() {
+    return startHour;
+  }
+  String getEndHour() {
+    return endHour;
+  }
   void setCareer(String career) {
     if (this.career != career) {
       change = true;
@@ -40,6 +47,11 @@ class Parse {
       change = false;
     }
     this.career = career;
+  }
+
+  void setPeriod(String period) {
+    this.period = period;
+    setSemesters(semesterRange());
   }
 
   void setPreSelectedSubjects(List<dynamic> preSelectedSubjects){
@@ -54,8 +66,8 @@ class Parse {
     this.endHour = endHour;
   }
 
-  void setSemester(int semester) {
-    this.semester = semester;
+  void setSemesters(List<int> semesters) {
+    this.semesters = semesters;
   }
 
   void setSubjectsNumber(int subjectsNumber) {
@@ -80,7 +92,7 @@ class Parse {
     ScriptSelector scriptSelector = ScriptSelector(); // Singleton instance
     Weights weights = Weights(startHour, endHour,null);
     List<int> weightsList = weights.calculateWeight(schedule);
-    List<List<dynamic>> classes = await scriptSelector.preSelectedWeightedRandomSelection(schedule, subjectsNumber, weightsList,preSelectedSubjects);
+    List<List<dynamic>> classes = await scriptSelector.preSelectedWeightedRandomSelection(schedule, subjectsNumber, weightsList,preSelectedSubjects,semesters);
     List<int> indexOfDays = [3, 6, 9];
     for (List<dynamic> subject in classes) {
       for (int day in indexOfDays) {
@@ -139,12 +151,67 @@ class Parse {
     }
     return selected;
   }
+  Future<List<List<dynamic>>> getSubjectsBySemesters() async{
+    SubjectData subjectData = SubjectData();
+    var careerSubjectsResponse = await subjectData.subjectsByCareerAndStudyPlan(career, studyPlan);
+    careerSubjectsResponse = careerSubjectsResponse['data'];
+    List<int> semesters = semesterRange();
+    List<dynamic> subject = [];
+    List<List<dynamic>> selected=List.generate(semesters.length, (_) => []);
+    for (var subjectIn in careerSubjectsResponse){
+      if(subjectIn['periodo']==0){
+        subjectIn['periodo']=8;
+      }
+      if(semesters.contains(subjectIn['periodo'])){
+        subject.add(subjectIn['clave']);
+      subject.add(subjectIn['nombre']);
+            subject.add(subjectIn['periodo']);
+            selected[subjectIn['periodo']-1].add(subject);
+            subject = [];        
+      }else{
+        continue;
+      }
+      
+    }
+    
+    return selected;
+  }
+
+  List<int> semesterRange() {
+  List<String> periods = List.generate(
+                    21, // Generate items from 2015A to 2025A
+                    (index) {
+                      int year = 2015 + (index ~/ 2);
+                      String semester = (index % 2 == 0) ? "A" : "B";
+                      return '$year$semester'; // Return the formatted string
+                    }
+  );
+  int startIndex = periods.indexOf(period!);
+  int semestersPassed= periods.indexOf(periods.last)-startIndex+3;
+  List<int> semesters = [];
+  for(int i=1;i<=semestersPassed;i++){
+    if(i>10){
+      break;
+    }
+    semesters.add(i);
+  }
+  return semesters;
+  }
+ 
 }
+
 
 void main() async {
   Parse parse = Parse();
-var p =await parse.getSubjects();
-  for(var f in p){
-    print(f);
+  parse.setPeriod("2024B");
+  var schedule = await getScheduleV2("ICO", "F19");
+  parse.setSchedule(schedule);
+  parse.setStartHour("10:00");
+  parse.setEndHour("17:00");
+  parse.setSubjectsNumber(5);
+
+  var events = await parse.setEvents();
+  for (var event in events) {
+    print(event);
   }
 }

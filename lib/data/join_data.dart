@@ -49,6 +49,9 @@ Future<List<List<dynamic>>> getScheduleV2(String career,String studyPlan) async 
     // Process each subject in the batch concurrently.
     await Future.wait(batch.map<Future<void>>((subject) async {
       // Get schedule data for this subject.
+      if (subject['periodo'] == 0) {
+          subject['periodo'] = 8;
+        }
       var groupsData = await subjectData.scheduleByKeySubject(subject['clave']);
       groupsData = groupsData['data'];
 
@@ -60,6 +63,8 @@ Future<List<List<dynamic>>> getScheduleV2(String career,String studyPlan) async 
 
         // Build a row for the schedule.
         List<dynamic> row = [];
+        
+
         row.add(subject['periodo']);
         row.add(subject['nombre']);
         row.add("${teacherData['nombre']} ${teacherData['primer_apellido']} ${teacherData['segundo_apellido']}");

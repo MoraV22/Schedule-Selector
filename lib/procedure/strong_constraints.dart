@@ -39,6 +39,15 @@ bool overlappingCheck(List subject1, List subject2) {
   return false;
 }
 
+bool semesterCheck(List<int> semesters, List subject) {
+  // Check if the subject's semester is in the list of semesters
+
+  if (semesters.contains(subject[0])) {
+      return true;
+    }
+  return false;
+}
+
 String fromStringToDateTime(String time) {
   // Check if the time string ends with ":0" and add a "0" if necessary
   if (RegExp(r"^\d{1,2}:\d{1}$").hasMatch(time)) {
@@ -56,6 +65,14 @@ String fromDoubleToDateTime(double time) {
   }
 }
 
+int indexOfTime(String time) {
+  final List<String> horas = List.generate(30, (index) {
+      int hour = 7 + (index ~/ 2);
+      String minute = (index % 2 == 0) ? '00' : '30';
+      return '$hour:$minute';
+    });
+    return horas.indexOf(time); 
+}
 void main() {
   print(fromStringToDateTime("13:0"));  // Should print "13:00"
   print(fromStringToDateTime("13:30")); // Should print "13:30"

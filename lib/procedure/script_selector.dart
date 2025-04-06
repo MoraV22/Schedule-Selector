@@ -128,6 +128,7 @@ int randomWeightedSelection(List<int> weights) {
   int size,
   List<int> weights,
   List<dynamic> preSelected,
+  List<int> semesters,
 ) async {
   List<List<dynamic>> selectedClasses = [];
   // Using a Set for faster "contains" checks.
@@ -144,7 +145,7 @@ int randomWeightedSelection(List<int> weights) {
       int index = maxWeightSubject(weights, schedule, pre[1]);
       var candidate = schedule[index];
       // Check if candidate is valid and not already banned.
-      if (checkSubject(selectedClasses, candidate) && !bannedSubjects.contains(candidate)) {
+      if (checkSubject(selectedClasses, candidate,semesters) && !bannedSubjects.contains(candidate)) {
         selectedClasses.add(candidate);
         bannedSubjects.add(candidate);
         found = true;
@@ -170,7 +171,7 @@ int randomWeightedSelection(List<int> weights) {
     int index = randomWeightedSelection(weights);
     var candidate = schedule[index];
     // Only add if the candidate passes the checks.
-    if (checkSubject(selectedClasses, candidate) && !bannedSubjects.contains(candidate)) {
+    if (checkSubject(selectedClasses, candidate,semesters) && !bannedSubjects.contains(candidate)) {
       selectedClasses.add(candidate);
     }
     bannedSubjects.add(candidate);
@@ -199,7 +200,10 @@ int randomWeightedSelection(List<int> weights) {
     return index;
   }
 
-  bool checkSubject(var subjects,var subject1){
+  bool checkSubject(var subjects,var subject1,List<int> semesters){
+    if(!semesterCheck(semesters, subject1)){
+      return false;
+    }
     for(var subject in subjects){
       if(sameSubjectCheck(subject1, subject) || overlappingCheck(subject1, subject)){
         return false;
@@ -218,7 +222,7 @@ void main() async{
   var preSelected=[];
   preSelected.add(schedule[0]);
   preSelected.add(schedule[6]);
-  var selectedClasses = await scriptSelector.preSelectedWeightedRandomSelection(schedule, 5, weightsList, preSelected);
+  var selectedClasses = await scriptSelector.preSelectedWeightedRandomSelection(schedule, 5, weightsList, preSelected,[1,2,3]);
   print("Selected Classes:");
   for (var subject in selectedClasses) {
     print(subject);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:horario/procedure/parse.dart';
-
+import 'package:horario/procedure/strong_constraints.dart';
 class Calendario extends StatefulWidget {
   const Calendario({super.key});
 
@@ -13,6 +13,8 @@ class _CalendarioState extends State<Calendario> {
   late List<List<String?>> events = List.generate(7, (_) => List.filled(30, null));
   late List<List<List<String?>>> favorites=[];
   int favoriteIndex=0;
+  late int startHourSelectedIndex;
+  late int endHourSelectedIndex;
 
   @override
   void initState() {
@@ -23,6 +25,8 @@ class _CalendarioState extends State<Calendario> {
   void _refreshEvents() async {
     // Perform asynchronous work first
     Parse parse = Parse();
+    startHourSelectedIndex = indexOfTime(parse.getStartHour());
+    endHourSelectedIndex = indexOfTime(parse.getEndHour());
     if(events==parse.getEvents()){
       await parse.setEvents();
     }
@@ -194,7 +198,10 @@ class _CalendarioState extends State<Calendario> {
                                   color: (evento != null &&
                                           evento.isNotEmpty &&
                                           evento != '.')
-                                      ? Colors.lightBlue[100]
+                                      ? (index >= startHourSelectedIndex &&
+                                              index <= endHourSelectedIndex)
+                                          ? Colors.blueAccent[100]
+                                          : Colors.blueGrey[100]
                                       : Colors.white,
                                   border: Border.all(color: Colors.grey[400]!),
                                   borderRadius: BorderRadius.circular(4),

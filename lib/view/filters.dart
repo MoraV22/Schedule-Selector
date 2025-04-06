@@ -14,23 +14,38 @@ class _FiltersViewState extends State<FiltersView> {
   bool proceed = false;
   RangeValues selectedHourRange = const RangeValues(7, 21);
   int selectedSubjects = 1;
-  
-  List<dynamic> careerSubjects = [];
+  String? selectedPeriod; // Initialize as null
+  List<List<dynamic>> subjectsBySemester = [];
   List<dynamic> careerSubjectsSelsected = [];
+  Map<int,bool> expanded={};
+  List<int> semesters=[];
   
   @override
   void initState() {
     super.initState();
-    loadSubjects();
   }
 
   Future<void> loadSubjects() async {
-    Parse parse = Parse();
-    var r = await parse.getSubjects();
-    setState(() {
-      careerSubjects = r;
-    });
-  }
+  // compute your semester range in the same way your Parse does:
+  final parse =  Parse()
+    ..setPeriod(selectedPeriod!)
+    ; 
+    final sems = parse.semesterRange(); // e.g. [1,2,3,4,...]
+
+  final List<List<dynamic>> bySem = await parse.getSubjectsBySemesters();
+
+  // init expansion state:
+  final Map<int,bool> exp = {
+    for (var s in sems) s: false
+  };
+
+  setState(() {
+    semesters = sems;
+    subjectsBySemester = bySem;
+    expanded = exp;
+  });
+}
+
 
   void setFilters() async {
     final parse = Parse();
@@ -39,6 +54,7 @@ class _FiltersViewState extends State<FiltersView> {
     parse.setEndHour(fromDoubleToDateTime(selectedHourRange.end));
     parse.setSubjectsNumber(selectedSubjects);
     parse.setPreSelectedSubjects(careerSubjectsSelsected);
+    // Optionally, you can pass the selectedPeriod to Parse if needed
     await parse.setEvents();
   }
 
@@ -84,8 +100,8 @@ class _FiltersViewState extends State<FiltersView> {
           ),
           onPressed: () {
             if (formKey.currentState!.validate()) {
-              // Validate that the number of selected subjects is equal to the desired number.
               if (careerSubjectsSelsected.length > selectedSubjects) {
+    
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
@@ -134,6 +150,43 @@ class _FiltersViewState extends State<FiltersView> {
               child: ListView(
                 shrinkWrap: true,
                 children: [
+                  // Dropdown for "En qué periodo ingresaste"
+                  const Text(
+                    '¿En qué periodo ingresaste?',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    decoration: InputDecoration(
+                      labelText: 'Selecciona tu periodo de ingreso',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                    ),
+                    value: selectedPeriod, // Explicitly set the value to selectedPeriod
+                    items: List.generate(
+                      21, // Generate items from 2015A to 2025A
+                      (index) {
+                        int year = 2015 + (index ~/ 2);
+                        String semester = (index % 2 == 0) ? "A" : "B";
+                        return DropdownMenuItem(
+                          value: "$year$semester",
+                          child: Text("$year$semester"),
+                        );
+                      },
+                    ),
+                    onChanged: (value) {
+                      setState(() {
+                        selectedPeriod = value;
+                        loadSubjects();
+                      });
+                    },
+                    validator: (value) =>
+                        value == null ? 'Por favor, selecciona tu periodo de ingreso' : null,
+                  ),
+                  const SizedBox(height: 24),
+
                   // Time Range Filter
                   const Text(
                     'Selecciona tu rango de horario deseado (7:00 a 21:00):',
@@ -198,7 +251,7 @@ class _FiltersViewState extends State<FiltersView> {
                         )
                         .toList(),
                     onChanged: (value) {
-                      if (int.parse(value!) > careerSubjects.length) {
+                      if (int.parse(value!) < careerSubjectsSelsected.length) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: const Text(
@@ -219,51 +272,48 @@ class _FiltersViewState extends State<FiltersView> {
                         value == null ? 'Por favor, ingresa un número de materias' : null,
                   ),
                   const SizedBox(height: 24),
-
-                  // Subjects Selection "Cart" View
-                  const Text(
-                    '¿Qué materias quieres tomar?',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 16),
-                  careerSubjects.isEmpty
-                      ? const Center(child: CircularProgressIndicator())
-                      : ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: careerSubjects.length,
-                          itemBuilder: (context, index) {
-                            var subject = careerSubjects[index];
-                            bool isSelected = careerSubjectsSelsected.contains(subject);
-                            return Card(
-                              margin: const EdgeInsets.symmetric(vertical: 8),
-                              elevation: 3,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: ListTile(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                title: Text(
-                                  subject[1],
-                                  style: const TextStyle(fontWeight: FontWeight.w600),
-                                ),
-                                trailing: Checkbox(
-                                  activeColor: Colors.blueAccent,
-                                  value: isSelected,
-                                  onChanged: (bool? value) {
-                                    setState(() {
-                                      if (value == true) {
-                                        careerSubjectsSelsected.add(subject);
-                                      } else {
-                                        careerSubjectsSelsected.remove(subject);
-                                      }
-                                    });
-                                  },
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+const Text(
+  '¿Qué materias quieres tomar?',
+  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+),
+const SizedBox(height: 16),
+subjectsBySemester.isEmpty && selectedPeriod != null
+  ? const Center(child: CircularProgressIndicator())
+  : Column(
+      children: List.generate(semesters.length, (i) {
+        final sem = semesters[i];
+        final list = subjectsBySemester[i];
+        return ExpansionTile(
+          key: PageStorageKey<int>(sem),
+          title: Text(
+            'Semestre $sem',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          initiallyExpanded: expanded[sem]!,
+          onExpansionChanged: (open) {
+            setState(() => expanded[sem] = open);
+          },
+          children: list.map((subject) {
+            // subject is [clave, nombre, periodo]
+            final isSelected = careerSubjectsSelsected.contains(subject);
+            return CheckboxListTile(
+              title: Text(subject[1]),
+              value: isSelected,
+              activeColor: Colors.blueAccent,
+              onChanged: (v) {
+                setState(() {
+                  if (v == true) {
+                    careerSubjectsSelsected.add(subject);
+                  } else {
+                    careerSubjectsSelsected.remove(subject);
+                  }
+                });
+              },
+            );
+          }).toList(),
+        );
+      }),
+    ),
                 ],
               ),
             ),
