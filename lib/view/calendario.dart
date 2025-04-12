@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:horario/procedure/parse.dart';
-import 'package:horario/procedure/strong_constraints.dart';
+import 'package:horario/procedure/utils.dart';
 class Calendario extends StatefulWidget {
   const Calendario({super.key});
 
@@ -25,11 +25,14 @@ class _CalendarioState extends State<Calendario> {
   void _refreshEvents() async {
     // Perform asynchronous work first
     Parse parse = Parse();
+    // set hours to show in the calendar
+    // which subjects are not in the range
     startHourSelectedIndex = indexOfTime(parse.getStartHour());
     endHourSelectedIndex = indexOfTime(parse.getEndHour());
     if(events==parse.getEvents()){
       await parse.setEvents();
     }
+    // Get the updated list of events
     var newEventos = parse.getEvents();
 
     // Update the state synchronously
@@ -44,7 +47,7 @@ class _CalendarioState extends State<Calendario> {
     }else{
       favorites.add(events);
     }
-          favoriteIndex=favorites.length-1;
+      favoriteIndex=favorites.length-2;
   }
 
   void _nextFavorite(){
@@ -104,7 +107,6 @@ class _CalendarioState extends State<Calendario> {
             tooltip: 'Previous',
             onPressed: () {
               // Add functionality for the left arrow button
-            
               _previousFavorite();
             },
           ),
@@ -120,7 +122,6 @@ class _CalendarioState extends State<Calendario> {
             tooltip: 'Refresh Calendar',
             onPressed: _refreshEvents,
           ),
-          
         ],
       ),
       body: Padding(

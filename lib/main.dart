@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:horario/view/calendario.dart';
 import 'package:horario/view/filters.dart';
 
-//tablas colapsadas de tu semestre +2
-// semestre de ingreso
-// fuera de horario gris
 void main() {
   runApp(MyApp());
 }

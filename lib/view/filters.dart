@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:horario/procedure/parse.dart';
-import 'package:horario/procedure/strong_constraints.dart';
+import 'package:horario/procedure/utils.dart';
 
 class FiltersView extends StatefulWidget {
   const FiltersView({super.key});
@@ -12,13 +12,21 @@ class FiltersView extends StatefulWidget {
 class _FiltersViewState extends State<FiltersView> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   bool proceed = false;
+  // bool var to control if the user has selected the filters
   RangeValues selectedHourRange = const RangeValues(7, 21);
-  int selectedSubjects = 1;
-  String? selectedPeriod; // Initialize as null
+  // atribbute to store the selected hour range
+  int selectedSubjects=6;
+  // and number of subjects to take
+  String? selectedPeriod;
+  // selected entry period
   List<List<dynamic>> subjectsBySemester = [];
+  // list to store the possible subjects for user to take
   List<dynamic> careerSubjectsSelsected = [];
+  // list to store the subjects selected by the user
   Map<int,bool> expanded={};
+  // map to track which semesters are expanded in view
   List<int> semesters=[];
+  // list to store the semesters available for the user to see
   
   @override
   void initState() {
@@ -26,17 +34,20 @@ class _FiltersViewState extends State<FiltersView> {
   }
 
   Future<void> loadSubjects() async {
-  // compute your semester range in the same way your Parse does:
-  final parse =  Parse()
-    ..setPeriod(selectedPeriod!)
-    ; 
-    final sems = parse.semesterRange(); // e.g. [1,2,3,4,...]
-
+    //Create an instance of Parse 
+    //to set the period and get the subjects
+  Parse parse =  Parse();
+  
+  parse.setPeriod(selectedPeriod!); 
+  
+  final sems = semesterRange(selectedPeriod!);
+  // Get the subjects by semester
+  // This function should return a list of subjects for each semester
   final List<List<dynamic>> bySem = await parse.getSubjectsBySemesters();
 
-  // init expansion state:
+  // init expansion state, all false at first
   final Map<int,bool> exp = {
-    for (var s in sems) s: false
+    for (var semester in sems) semester: false
   };
 
   setState(() {
@@ -48,13 +59,11 @@ class _FiltersViewState extends State<FiltersView> {
 
 
   void setFilters() async {
-    final parse = Parse();
+    String starHour=fromDoubleToStringTime(selectedHourRange.start);
+    String endHour=fromDoubleToStringTime(selectedHourRange.end);
+    // set all the parameters left to Parse instance
+    final parse = Parse.withParameters(starHour, endHour, selectedSubjects!, careerSubjectsSelsected);
     proceed = true;
-    parse.setStartHour(fromDoubleToDateTime(selectedHourRange.start));
-    parse.setEndHour(fromDoubleToDateTime(selectedHourRange.end));
-    parse.setSubjectsNumber(selectedSubjects);
-    parse.setPreSelectedSubjects(careerSubjectsSelsected);
-    // Optionally, you can pass the selectedPeriod to Parse if needed
     await parse.setEvents();
   }
 
@@ -99,8 +108,10 @@ class _FiltersViewState extends State<FiltersView> {
             textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           onPressed: () {
+            // Validate the form and show a snackbar if successful
             if (formKey.currentState!.validate()) {
-              if (careerSubjectsSelsected.length > selectedSubjects) {
+              // check if the user has selected a consistensy of subjects selected
+              if (careerSubjectsSelsected.length > selectedSubjects!) {
     
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -166,9 +177,9 @@ class _FiltersViewState extends State<FiltersView> {
                     ),
                     value: selectedPeriod, // Explicitly set the value to selectedPeriod
                     items: List.generate(
-                      21, // Generate items from 2015A to 2025A
+                      31, // Generate items from 2025A to 2010B
                       (index) {
-                        int year = 2015 + (index ~/ 2);
+                        int year = 2025 - (index ~/ 2);
                         String semester = (index % 2 == 0) ? "A" : "B";
                         return DropdownMenuItem(
                           value: "$year$semester",
@@ -242,6 +253,7 @@ class _FiltersViewState extends State<FiltersView> {
                       ),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                     ),
+                    value: selectedSubjects.toString(), // Use selectedSubjects as the placeholder
                     items: ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
                         .map(
                           (subjects) => DropdownMenuItem(
@@ -272,9 +284,10 @@ class _FiltersViewState extends State<FiltersView> {
                         value == null ? 'Por favor, ingresa un número de materias' : null,
                   ),
                   const SizedBox(height: 24),
-const Text(
+Text(selectedPeriod == null
+  ? 'Por favor selecciona un periodo de ingreso':
   '¿Qué materias quieres tomar?',
-  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
 ),
 const SizedBox(height: 16),
 subjectsBySemester.isEmpty && selectedPeriod != null
@@ -302,6 +315,7 @@ subjectsBySemester.isEmpty && selectedPeriod != null
               activeColor: Colors.blueAccent,
               onChanged: (v) {
                 setState(() {
+                  //keeps track of the selected subjects
                   if (v == true) {
                     careerSubjectsSelsected.add(subject);
                   } else {

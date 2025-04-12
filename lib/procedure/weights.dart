@@ -1,67 +1,88 @@
-// ignore_for_file: avoid_print 
+// ignore_for_file: avoid_print
 import 'package:horario/data/join_data.dart';
+import 'utils.dart';
 
-import 'strong_constraints.dart';
+/// Calculates weights for each subject in the career schedule based on user preferences.
+/// [careerSchedule]: List of subjects with their schedules.
+/// [startPreference]: User's preferred start time.
+/// [endPreference]: User's preferred end time.
+/// [semesters]: List of semesters the user is interested in.
+List<int> calculateWeight(
+  List<List<dynamic>> careerSchedule,
+  String startPreference,
+  String endPreference,
+  List<int> semesters,
+) {
+  List<int> weights = List<int>.filled(careerSchedule.length, 0, growable: false);
+  DateTime startTimePreference = fromStringToDateTime(startPreference);
+  DateTime endTimePreference = fromStringToDateTime(endPreference);
 
-  class Weights{
-  Weights(this.startPreference, this.endPreference, int? semester);
-
-  late String startPreference;
-  late String endPreference;
-  int? semester;
-  
-  List<int> semesterRange(){
-    if(semester!=null){
-    return List<int>.generate(4, (index) => semester!+index);
-    }else{
-      return List<int>.generate(10, (index)=> index);
-    }
-  }
-
-//weight as how preferable is a class with knowledge of hours and everything else to be considered
-List<int> calculateWeight(List<List<dynamic>> schedule) {
-  var weights = List<int>.filled(schedule.length,0,growable: false);
-  for (var subject in schedule){
+  for (var subject in careerSchedule) {
     int weight = 0;
-    var semesters=semesterRange();
-    List comparationSubject = [null,null,null,
-      subject.length > 3 ? subject[3] : null,
-      startPreference,
-      endPreference,
-      subject.length > 6 ? subject[6] : null,
-      startPreference,
-      endPreference,
-      subject.length > 9 ? subject[9] : null,
-      startPreference,
-      endPreference
-    ];
-    if(semesters.contains(subject[0])){
-      //int weightMultiplier = 4-(semesters.indexOf(subject[0]));
-      int weightMultiplier=1;
-      weight+=3*weightMultiplier;
+
+    // Add weight for time overlap with user preferences
+    switch (subject.length) {
+      case 6:
+        if (timeOverlap(
+          fromStringToDateTime(subject[4]),
+          fromStringToDateTime(subject[5]),
+          startTimePreference,
+          endTimePreference,
+        )) {
+          weight += 7;
+        }
+        break;
+      case 9:
+        if (timeOverlap(
+          fromStringToDateTime(subject[7]),
+          fromStringToDateTime(subject[8]),
+          startTimePreference,
+          endTimePreference,
+        )) {
+          weight += 7;
+        }
+        break;
+      case 12:
+        if (timeOverlap(
+          fromStringToDateTime(subject[10]),
+          fromStringToDateTime(subject[11]),
+          startTimePreference,
+          endTimePreference,
+        )) {
+          weight += 7;
+        }
+        break;
     }
-    if(overlappingCheck(subject, comparationSubject)){
-      weight+=10;
+
+    // Add weight based on semester index
+    int? indexSemester = semesters.contains(subject[0]) ? semesters.indexOf(subject[0]) + 1 : null;
+    if (indexSemester != null) {
+      weight += indexSemester * 2;
     }
-    weights[schedule.indexOf(subject)]=weight;
+
+    // Assign calculated weight to the corresponding subject
+    weights[careerSchedule.indexOf(subject)] = weight;
   }
+
   return weights;
 }
 
+void main() async {
+  var stopwatch = Stopwatch()..start();
 
+  // Fetch the career schedule
+  var schedule = await getCareerSchedule("ICO", "F19");
 
-}
+  // Calculate weights based on user preferences
+  var weightsList = calculateWeight(schedule, "12:00", "17:00", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 
-void main() async{
-  Weights weights = Weights("11:00", "17:00",null);
-    var stopwatch = Stopwatch()..start(); 
-  var schedule = await getScheduleV2("ICO","F19");
-  var weightsList = weights.calculateWeight(schedule);
-    stopwatch.stop();
-  for(int i=0;i<schedule.length;i++){
+  stopwatch.stop();
+
+  // Print the schedule with weights
+  for (int i = 0; i < schedule.length; i++) {
     print("${schedule[i][1]}: ${weightsList[i]}");
   }
-    print('executed in ${stopwatch.elapsedMilliseconds} ms');
 
+  print('Executed in ${stopwatch.elapsedMilliseconds} ms');
 }
 
