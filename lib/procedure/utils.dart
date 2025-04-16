@@ -125,11 +125,11 @@ int randomWeightedSelection(List<int> weights) {
 //according to the period, get the semesters
 //that are accessible
 List<int> semesterRange(String period) {
-    List<String> periods = List.generate(
-      31, // Generate items from 2025A to 2010B
-      (index) {
-        int year = 2025 - (index ~/ 2);
-        String semester = (index % 2 == 0) ? "A" : "B";
+    List<String> periods =List.generate(
+                      30, // Generate items from 2025A to 2010B
+                      (index) {
+                        int year = 2025 - ((index+1) ~/ 2);
+                        String semester = (index % 2 == 0) ? "A" : "B";
         return '$year$semester'; // Return the formatted string
       },
     );
