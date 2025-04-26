@@ -1,6 +1,6 @@
 {
-    "name": "horario",
-    "short_name": "horario",
+    "name": "schedule_selector",
+    "short_name": "schedule_selector",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -1,0 +1,385 @@
+import 'package:flutter/material.dart';
+import 'package:schedule_selector/src/procedure/parse.dart';
+import 'package:schedule_selector/src/procedure/utils.dart';
+
+/// A refactored FiltersView using only low-to-mid level widgets
+class FiltersView extends StatefulWidget {
+  const FiltersView({
+    super.key,
+    required this.careerSchedule,
+    this.onNavigateCalendar,
+  });
+
+  final List<List<dynamic>> careerSchedule;
+  /// Optional callback when the calendar icon is pressed
+  final VoidCallback? onNavigateCalendar;
+
+  @override
+  State<FiltersView> createState() => _FiltersViewState();
+}
+
+class _FiltersViewState extends State<FiltersView> {
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  bool proceed = false;
+  RangeValues selectedHourRange = const RangeValues(7, 21);
+  int selectedSubjects = 6;
+  String? selectedPeriod;
+  List<List<dynamic>> subjectsBySemester = [];
+  List<dynamic> careerSubjectsSelected = [];
+  Map<int, bool> expanded = {};
+  List<int> semesters = [];
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  void loadSubjects()  {
+    final parse = Parse();
+    if (selectedPeriod == null) return;
+    parse.setPeriod(selectedPeriod!);
+    parse.setCareerSchedule(widget.careerSchedule);
+    final sems = semesterRange(selectedPeriod!);
+    final bySem =  parse.getSubjectsBySemesters();
+    setState(() {
+      semesters = sems;
+      subjectsBySemester = bySem;
+      expanded = {for (var sem in sems) sem: false};
+    });
+  }
+
+  void setFilters(){
+    if(proceed) return;
+    final startHour = fromDoubleToStringTime(selectedHourRange.start);
+    final endHour = fromDoubleToStringTime(selectedHourRange.end);
+    final parser = Parse.withParameters(
+      startHour,
+      endHour,
+      selectedSubjects,
+      careerSubjectsSelected,
+    );
+    proceed = true;
+     parser.setEvents();
+  }
+
+  void _onConfirm()  {
+    if (formKey.currentState!.validate()) {
+      if (careerSubjectsSelected.length > selectedSubjects) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Has seleccionado más materias de las que quieres tomar',
+            ),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.redAccent,
+            margin: EdgeInsets.all(16),
+          ),
+        );
+        return;
+      }
+       setFilters();
+        ScaffoldMessenger.of(context).showSnackBar(
+         const SnackBar(
+            content: Text('Filtros seleccionados correctamente'),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.blueAccent,
+            margin: EdgeInsets.all(16),
+          ),
+        );
+      
+    }
+  }
+
+  void _onCalendarPressed() {
+    if (proceed) {
+      if (widget.onNavigateCalendar != null) {
+        widget.onNavigateCalendar!();
+      } else {
+        Navigator.of(context).pushNamed('/calendario');
+      }
+    } else {
+      final messenger = ScaffoldMessenger.of(context);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+        const SnackBar(
+          content: Text('Por favor, confirma tus filtros antes de continuar'),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.redAccent,
+          margin: EdgeInsets.all(16),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Column(
+        children: [
+          // Custom AppBar substitute
+          Container(
+            height: kToolbarHeight,
+            color: Colors.blueAccent,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Filtros',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    decoration: TextDecoration.none, // Remove underline
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.calendar_today, color: Colors.white),
+                  onPressed: _onCalendarPressed,
+                ),
+              ],
+            ),
+          ),
+          // Body with gradient and form
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.deepPurple.shade50, Colors.white],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+              child: Form(
+                key: formKey,
+                child: Card(
+                  elevation: 8,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        const Text(
+                    '¿En qué periodo ingresaste?',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    decoration: InputDecoration(
+                      labelText: 'Selecciona tu periodo de ingreso',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 16),
+                    ),
+                    value: selectedPeriod,
+                    items: List.generate(
+                      30, // Generate items from 2025A to 2010B
+                      (index) {
+                        int year = 2025 - ((index + 1) ~/ 2);
+                        String semester = (index % 2 == 0) ? "A" : "B";
+                        return DropdownMenuItem(
+                          value: "$year$semester", // Ensure this is a String
+                          child: Text("$year$semester"),
+                        );
+                      },
+                    ),
+                    onChanged: (value) {
+                      setState(() {
+                        selectedPeriod = value; // Ensure this is a String
+                        loadSubjects();
+                      });
+                    },
+                    validator: (value) => value == null
+                        ? 'Por favor, selecciona tu periodo de ingreso'
+                        : null,
+                  ),
+                  const SizedBox(height: 24),
+                  const Text(
+                    'Selecciona tu rango de horario deseado (7:00 a 21:00):',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  StatefulBuilder(
+                    builder: (context, setStateSB) {
+                      String formatTime(double value) {
+                        int hour = value.floor();
+                        int minute = ((value - hour) * 60).round();
+                        return '$hour:${minute.toString().padLeft(2, '0')}';
+                      }
+
+                      return SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          activeTrackColor: Colors.blueAccent,
+                          inactiveTrackColor: Colors.blueAccent.shade100,
+                          thumbColor: Colors.blueAccent,
+                          overlayColor: Colors.blueAccent.withAlpha(32),
+                          valueIndicatorColor: Colors.blueAccent,
+                        ),
+                        child: RangeSlider(
+                          values: selectedHourRange,
+                          min: 7,
+                          max: 21,
+                          divisions: 28,
+                          labels: RangeLabels(
+                            formatTime(selectedHourRange.start),
+                            formatTime(selectedHourRange.end),
+                          ),
+                          onChanged: (RangeValues values) {
+                            setStateSB(() {
+                              selectedHourRange = values;
+                            });
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Subjects Count Dropdown Filter
+                  const Text(
+                    '¿Cuántas materias quieres tener este semestre?',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    decoration: InputDecoration(
+                      labelText: 'Selecciona cuántas materias quieres tomar',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 16),
+                    ),
+                    value: selectedSubjects.toString(),
+                    items: [
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11",
+                      "12"
+                    ]
+                        .map(
+                          (subjects) => DropdownMenuItem(
+                            value: subjects,
+                            child: Text(subjects),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (int.parse(value!) < careerSubjectsSelected.length) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content:  Text(
+                              'Has seleccionado más materias de las que quieres tomar',
+                            ),
+                            behavior: SnackBarBehavior.floating,
+                            backgroundColor: Colors.redAccent,
+                            margin:  EdgeInsets.all(16),
+                          ),
+                        );
+                      } else {
+                        setState(() {
+                          selectedSubjects = int.parse(value);
+                        });
+                      }
+                    },
+                    validator: (value) => value == null
+                        ? 'Por favor, ingresa un número de materias'
+                        : null,
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    selectedPeriod == null
+                        ? 'Por favor selecciona un periodo de ingreso'
+                        : '¿Qué materias quieres tomar?',
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+                  subjectsBySemester.isEmpty && selectedPeriod != null
+                      ? const Center(child: CircularProgressIndicator())
+                      : Column(
+                          children: List.generate(semesters.length, (i) {
+                            final sem = semesters[i];
+                            final list = subjectsBySemester[i];
+                            return ExpansionTile(
+                              key: PageStorageKey<int>(sem),
+                              title: Text(
+                                'Semestre $sem',
+                                style: const TextStyle(
+                                    fontSize: 16, fontWeight: FontWeight.bold),
+                              ),
+                              initiallyExpanded: expanded[sem]!,
+                              onExpansionChanged: (open) {
+                                setState(() => expanded[sem] = open);
+                              },
+                              children: list.map((subject) {
+                                final isSelected =
+                                    careerSubjectsSelected.contains(subject);
+                                return CheckboxListTile(
+                                  title: Text(subject[1]),
+                                  value: isSelected,
+                                  activeColor: Colors.blueAccent,
+                                  onChanged: (v) {
+                                    setState(() {
+                                      if (v == true) {
+                                        careerSubjectsSelected.add(subject);
+                                      } else {
+                                        careerSubjectsSelected.remove(subject);
+                                      }
+                                    });
+                                  },
+                                );
+                              }).toList(),
+                            );
+                          }),
+                        ),
+                ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // Custom Bottom Bar
+            Container(
+            color: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blueAccent,
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 15),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+              ),
+              onPressed: _onConfirm,
+              icon: const Icon(Icons.check, 
+              color: Colors.white,
+              ),
+              label: const Text('Confirmar',
+              style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
