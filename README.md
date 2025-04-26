@@ -39,18 +39,25 @@ void main() {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Schedule Selector Example')),
-        body: Calendario(
-          onNavigateCalendar: () {
-            // Handle navigation callback
-          },
-        ),
-      ),
+      debugShowCheckedModeBanner: false,
+      home: const SimplePage(),
+      routes: {
+        "/filters": (context) =>const FiltersView(careerSchedule: careerScheduleData),
+        "/calendario": (context) => const Calendario(),
+      },
+    );
+  }
+}
+
+class SimplePage extends StatelessWidget {
+  const SimplePage({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: FiltersView(careerSchedule: careerScheduleData),
     );
   }
 }
@@ -62,7 +69,7 @@ For a complete example, check the `/example` folder in the repository.
 
 ## Contributing
 
-Contributions are welcome! If you encounter any issues or have feature requests, please file them in the [issue tracker](https://github.com/your-repo/issues).
+Contributions are welcome! If you encounter any issues or have feature requests, please file them in the [issue tracker](https://github.com/TICsTutoriaFI/schedule_selector/issues).
 
 To contribute:
 
@@ -77,4 +84,4 @@ This package is licensed under the MIT License. See the `LICENSE` file for detai
 
 ## Additional Information
 
-For more details, visit the [official documentation](https://github.com/your-repo). If you have any questions, feel free to reach out to the maintainers.
+For more details, visit the [official documentation](https://github.com/TICsTutoriaFI/schedule_selector). If you have any questions, feel free to reach out to the maintainers.
