@@ -3,8 +3,8 @@ import 'package:schedule_selector/src/procedure/utils.dart';
 import 'package:flutter/material.dart';
 
 /// A refactored Calendario view using only low-to-mid level widgets
-class Calendario extends StatefulWidget {
-  const Calendario({
+class Calendar extends StatefulWidget {
+  const Calendar({
     super.key,
     this.onNavigateCalendar,
   });
@@ -13,10 +13,10 @@ class Calendario extends StatefulWidget {
   final VoidCallback? onNavigateCalendar;
 
   @override
-  _CalendarioState createState() => _CalendarioState();
+  _CalendarState createState() => _CalendarState();
 }
 
-class _CalendarioState extends State<Calendario> {
+class _CalendarState extends State<Calendar> {
   late List<List<String?>> events = List.generate(7, (_) => List.filled(30, null));
   List<List<List<String?>>> favorites = [];
   int favoriteIndex = 0;

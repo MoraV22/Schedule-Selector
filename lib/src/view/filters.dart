@@ -95,7 +95,7 @@ class _FiltersViewState extends State<FiltersView> {
       if (widget.onNavigateCalendar != null) {
         widget.onNavigateCalendar!();
       } else {
-        Navigator.of(context).pushNamed('/calendario');
+        Navigator.of(context).pushNamed('/calendar');
       }
     } else {
       final messenger = ScaffoldMessenger.of(context);

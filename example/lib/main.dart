@@ -32,7 +32,7 @@ class MyApp extends StatelessWidget {
       home: const SimplePage(),
       routes: {
         "/filters": (context) =>const FiltersView(careerSchedule: careerScheduleData),
-        "/calendario": (context) => const Calendario(),
+        "/calendar": (context) => const Calendar(),
       },
     );
   }
