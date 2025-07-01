@@ -11,8 +11,10 @@ List<int> calculateWeight(
   String startPreference,
   String endPreference,
   List<int> semesters,
+  Map<String, String> teachersSelected,
 ) {
-  List<int> weights = List<int>.filled(careerSchedule.length, 0, growable: false);
+  List<int> weights =
+      List<int>.filled(careerSchedule.length, 0, growable: false);
   DateTime startTimePreference = fromStringToDateTime(startPreference);
   DateTime endTimePreference = fromStringToDateTime(endPreference);
 
@@ -54,9 +56,16 @@ List<int> calculateWeight(
     }
 
     // Add weight based on semester index
-    int? indexSemester = semesters.contains(subject[0]) ? semesters.indexOf(subject[0]) + 1 : null;
+    int? indexSemester = semesters.contains(subject[0])
+        ? semesters.indexOf(subject[0]) + 1
+        : null;
     if (indexSemester != null) {
       weight += indexSemester * 2;
+    }
+
+    // Add weight based on teacher preference
+    if (teachersSelected[subject[1]] == subject[2]) {
+      weight += 7;
     }
 
     // Assign calculated weight to the corresponding subject
@@ -65,5 +74,3 @@ List<int> calculateWeight(
 
   return weights;
 }
-
-
