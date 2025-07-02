@@ -20,12 +20,16 @@ class Parse {
       String endHour,
       int subjectsToTake,
       List<dynamic> preSelectedSubjects,
-      Map<String, String> teachersSelected) {
+      Map<String, String> teachersSelected,
+      Map<String, String> teachersDeSelected,
+      List<bool> preferedDays) {
     _instance.startHourPreference = startHour;
     _instance.endHourPreference = endHour;
     _instance.subjectsToTake = subjectsToTake;
     _instance.preSelectedSubjects = preSelectedSubjects;
     _instance.teachersSelected = teachersSelected;
+    _instance.teachersDeSelected = teachersDeSelected;
+    _instance.preferedDays = preferedDays;
     return _instance;
   }
 
@@ -58,6 +62,8 @@ class Parse {
   late String? period = "";
   late List<int> semesters = [];
   late Map<String, String> teachersSelected = {};
+  late Map<String, String> teachersDeSelected = {};
+  late List<bool> preferedDays = [];
   bool change = false;
   //keep track of a change in career or study plan
   //to know if we need to update the schedule var
@@ -71,8 +77,14 @@ class Parse {
   List<List<String?>> setEvents() {
     // Reinitialize events with null values
     events = List.generate(6, (_) => List.generate(30, (_) => null));
-    List<int> weightsList = calculateWeight(careerSchedule, startHourPreference,
-        endHourPreference, semesters, teachersSelected);
+    List<int> weightsList = calculateWeight(
+        careerSchedule,
+        startHourPreference,
+        endHourPreference,
+        semesters,
+        teachersSelected,
+        teachersDeSelected,
+        preferedDays);
     List<List<dynamic>> classes = preSelectedWeightedRandomSelection(
         careerSchedule,
         subjectsToTake,
@@ -107,7 +119,9 @@ class Parse {
     //according to the user input
     for (var subjectIn in careerSchedule) {
       //if the period is 0, set it to 8 as agreed
-      //this is a workaround for the API data
+      //this is a workaround for the API uncompleted data
+      int index = subjectIn[0] - 1;
+      int currentSemester = subjectIn[0];
       if (subjectIn[0] == 0) {
         subjectIn[0] = 8;
       }
@@ -116,8 +130,12 @@ class Parse {
         subject.add(subjectIn[0]);
         subject.add(subjectIn[1]);
         //it is added in the list of subjects
-        //according to the semester
-        selected[subjectIn[0] - 1].add(subject);
+        //according to the semester without repetition
+        if (!selected[index].any((semesterSubject) =>
+            semesterSubject[0] == currentSemester &&
+            semesterSubject[1] == subjectIn[1])) {
+          selected[index].add(subject);
+        }
         subject = [];
       } else {
         continue;

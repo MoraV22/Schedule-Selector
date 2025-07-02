@@ -4,6 +4,7 @@ import 'package:schedule_selector/schedule_selector.dart';
 void main() {
   runApp(const MyApp());
 }
+
 //In order to implement you'll need to pass a list of lists with the following structure:
 //The firts element id the semester of the subject [int]
 //The second element is the name of the subject [String]
@@ -12,9 +13,42 @@ void main() {
 // day from 1 to 6 and range of hours in [HH:mm] format
 const careerScheduleData = [
   [1, "Programacion I", "Pedro Pascal", 3, "9:00", "11:00", 4, "9:00", "11:00"],
-  [2, "Programacion II", "Anna Taylor", 5, "10:00", "12:00", 2, "10:00", "12:00"],
+  [1, "Programacion I", "Jane Doe", 3, "9:00", "11:00", 4, "9:00", "11:00"],
+  [1, "Programacion I", "Alice Smith", 3, "9:00", "11:00", 4, "9:00", "11:00"],
+  [
+    2,
+    "Programacion II",
+    "Bob Johnson",
+    5,
+    "10:00",
+    "12:00",
+    2,
+    "10:00",
+    "12:00"
+  ],
+  [
+    2,
+    "Programacion II",
+    "Anna Taylor",
+    5,
+    "10:00",
+    "12:00",
+    2,
+    "10:00",
+    "12:00"
+  ],
   [3, "Programacion III", "John Doe", 2, "11:00", "13:00", 6, "11:00", "13:00"],
-  [4, "Programacion IV", "Emily Clark", 5, "12:00", "14:00", 1, "12:00", "14:00"],
+  [
+    4,
+    "Programacion IV",
+    "Emily Clark",
+    5,
+    "12:00",
+    "14:00",
+    1,
+    "12:00",
+    "14:00"
+  ],
   [5, "Matematicas I", "Sarah Connor", 4, "8:00", "10:00", 5, "8:00", "10:00"],
   [6, "Fisica I", "James Smith", 6, "13:00", "15:00", 3, "13:00", "15:00"],
   [7, "Quimica I", "Laura Johnson", 1, "14:00", "16:00", 2, "14:00", "16:00"],
@@ -31,7 +65,8 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: const SimplePage(),
       routes: {
-        "/filters": (context) =>const FiltersView(careerSchedule: careerScheduleData),
+        "/filters": (context) =>
+            const FiltersView(careerSchedule: careerScheduleData),
         "/calendar": (context) => const Calendar(),
       },
     );
