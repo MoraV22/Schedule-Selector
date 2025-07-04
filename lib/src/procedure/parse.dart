@@ -20,9 +20,10 @@ class Parse {
       String endHour,
       int subjectsToTake,
       List<dynamic> preSelectedSubjects,
-      Map<String, String> teachersSelected,
-      Map<String, String> teachersDeSelected,
-      List<bool> preferedDays) {
+      Map<String, List<String>> teachersSelected,
+      Map<String, List<String>> teachersDeSelected,
+      List<bool> preferedDays,
+      List<dynamic> preBannedSubjects) {
     _instance.startHourPreference = startHour;
     _instance.endHourPreference = endHour;
     _instance.subjectsToTake = subjectsToTake;
@@ -30,6 +31,7 @@ class Parse {
     _instance.teachersSelected = teachersSelected;
     _instance.teachersDeSelected = teachersDeSelected;
     _instance.preferedDays = preferedDays;
+    _instance.preBannedSubjects = preBannedSubjects;
     return _instance;
   }
 
@@ -61,9 +63,10 @@ class Parse {
   late int subjectsToTake;
   late String? period = "";
   late List<int> semesters = [];
-  late Map<String, String> teachersSelected = {};
-  late Map<String, String> teachersDeSelected = {};
+  late Map<String, List<String>> teachersSelected = {};
+  late Map<String, List<String>> teachersDeSelected = {};
   late List<bool> preferedDays = [];
+  late List<dynamic> preBannedSubjects = [];
   bool change = false;
   //keep track of a change in career or study plan
   //to know if we need to update the schedule var
@@ -90,7 +93,8 @@ class Parse {
         subjectsToTake,
         weightsList,
         preSelectedSubjects,
-        semesters);
+        semesters,
+        preBannedSubjects);
     List<int> indexOfDays = [3, 6, 9];
     //those are the indexes of the days in every subject
     //of the career schedule

@@ -11,8 +11,8 @@ List<int> calculateWeight(
   String startPreference,
   String endPreference,
   List<int> semesters,
-  Map<String, String> teachersSelected,
-  Map<String, String> teachersDeSelected,
+  Map<String, List<String>> teachersSelected,
+  Map<String, List<String>> teachersDeSelected,
   List<bool> preferedDays,
 ) {
   List<int> weights =
@@ -21,10 +21,14 @@ List<int> calculateWeight(
   DateTime endTimePreference = fromStringToDateTime(endPreference);
 
   for (var subject in careerSchedule) {
+    // Avoid processing null subjects (bug)
+    if (!semesters.contains(subject[0])) {
+      continue;
+    }
     int weight = 0;
 
     // Add weight for time overlap with user preferences
-    if (subject.length < 7) {
+    if (subject.length > 5) {
       if (timeOverlap(
         fromStringToDateTime(subject[4]),
         fromStringToDateTime(subject[5]),
@@ -39,7 +43,7 @@ List<int> calculateWeight(
       } else {
         weight -= 5; // Subtract weight for non-preferred day
       }
-    } else if (subject.length < 10) {
+    } else if (subject.length > 8) {
       if (timeOverlap(
         fromStringToDateTime(subject[7]),
         fromStringToDateTime(subject[8]),
@@ -53,7 +57,7 @@ List<int> calculateWeight(
       } else {
         weight -= 5;
       }
-    } else if (subject.length < 13) {
+    } else if (subject.length > 11) {
       if (timeOverlap(
         fromStringToDateTime(subject[10]),
         fromStringToDateTime(subject[11]),
@@ -70,17 +74,13 @@ List<int> calculateWeight(
     }
 
     // Add weight based on semester index
-    int? indexSemester = semesters.contains(subject[0])
-        ? semesters.indexOf(subject[0]) + 1
-        : null;
-    if (indexSemester != null) {
-      weight += indexSemester * 2;
-    }
+    int indexSemester = semesters.indexOf(subject[0]) + 1;
+    weight += indexSemester * 2;
 
     // Add weight based on teacher preference
-    if (teachersSelected[subject[1]] == subject[2]) {
+    if (teachersSelected[subject[1]]!.contains(subject[2])) {
       weight += 7;
-    } else if (teachersDeSelected[subject[1]] == subject[2]) {
+    } else if (teachersDeSelected[subject[1]]!.contains(subject[2])) {
       weight -= 7;
     }
 

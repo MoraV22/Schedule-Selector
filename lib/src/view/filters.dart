@@ -30,9 +30,10 @@ class _FiltersViewState extends State<FiltersView> {
   Map<int, bool> expanded = {};
   List<int> semesters = [];
   Map<String, List<String>> teachers = {};
-  Map<String, String> teachersSelected = {};
-  Map<String, String> teachersDeSelected = {};
+  Map<String, List<String>> teachersSelected = {};
+  Map<String, List<String>> teachersDeSelected = {};
   List<bool> preferedDays = List.filled(6, true);
+  List<dynamic> careerSubjectsDeSelected = [];
 
   @override
   void initState() {
@@ -53,7 +54,7 @@ class _FiltersViewState extends State<FiltersView> {
     });
   }
 
-  void addTeachers(String subjectName) {
+  void findTeachers(String subjectName) {
     if (teachers.containsKey(subjectName)) {
       return;
     } else {
@@ -74,7 +75,9 @@ class _FiltersViewState extends State<FiltersView> {
         careerSubjectsSelected,
         teachersSelected,
         teachersDeSelected,
-        preferedDays);
+        preferedDays,
+        careerSubjectsDeSelected);
+    parser.preBannedSubjects;
     proceed = true;
     parser.setEvents();
   }
@@ -462,12 +465,17 @@ class _FiltersViewState extends State<FiltersView> {
                                                           height: 1,
                                                           thickness: 1),
                                                       ...list.map((subject) {
-                                                        final isSelected =
-                                                            careerSubjectsSelected
-                                                                .contains(
-                                                                    subject);
                                                         String subjectName =
                                                             subject[1];
+
+                                                        teachersSelected
+                                                            .putIfAbsent(
+                                                                subjectName,
+                                                                () => []);
+                                                        teachersDeSelected
+                                                            .putIfAbsent(
+                                                                subjectName,
+                                                                () => []);
                                                         return Padding(
                                                           padding:
                                                               const EdgeInsets
@@ -495,190 +503,239 @@ class _FiltersViewState extends State<FiltersView> {
                                                                             0.15),
                                                                   ),
                                                                 ),
-                                                                child:
-                                                                    CheckboxListTile(
-                                                                  title: Text(
-                                                                      subjectName),
-                                                                  value:
-                                                                      isSelected,
-                                                                  activeColor:
-                                                                      Colors
-                                                                          .blueAccent,
-                                                                  onChanged:
-                                                                      (v) {
-                                                                    setState(
-                                                                        () {
-                                                                      if (v ==
-                                                                          true) {
-                                                                        careerSubjectsSelected
-                                                                            .add(subject);
-                                                                        addTeachers(
-                                                                            subjectName);
-                                                                      } else {
-                                                                        careerSubjectsSelected
-                                                                            .remove(subject);
-                                                                      }
-                                                                    });
-                                                                  },
-                                                                  contentPadding:
-                                                                      const EdgeInsets
-                                                                          .symmetric(
-                                                                          horizontal:
-                                                                              8),
-                                                                  shape:
-                                                                      RoundedRectangleBorder(
-                                                                    borderRadius:
-                                                                        BorderRadius
-                                                                            .circular(8),
+                                                                child: Padding(
+                                                                  padding: const EdgeInsets
+                                                                      .symmetric(
+                                                                      vertical:
+                                                                          8.0,
+                                                                      horizontal:
+                                                                          8.0),
+                                                                  child: Column(
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
+                                                                    children: [
+                                                                      Padding(
+                                                                          padding: const EdgeInsets
+                                                                              .only(
+                                                                              left:
+                                                                                  4.0,
+                                                                              bottom:
+                                                                                  4.0),
+                                                                          child:
+                                                                              Text(
+                                                                            subjectName,
+                                                                            style:
+                                                                                const TextStyle(fontWeight: FontWeight.bold),
+                                                                          )),
+                                                                      const SizedBox(
+                                                                        height:
+                                                                            4,
+                                                                      ),
+                                                                      Row(
+                                                                        children: [
+                                                                          Expanded(
+                                                                            child:
+                                                                                Container(
+                                                                              decoration: BoxDecoration(
+                                                                                borderRadius: BorderRadius.circular(8),
+                                                                                border: Border.all(
+                                                                                  color: Colors.blueAccent.withOpacity(0.10),
+                                                                                ),
+                                                                              ),
+                                                                              margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+                                                                              child: CheckboxListTile(
+                                                                                title: const Text("Incluir"),
+                                                                                value: findListfromLIST(careerSubjectsSelected, subject),
+                                                                                activeColor: Colors.blueAccent,
+                                                                                onChanged: (v) {
+                                                                                  setState(() {
+                                                                                    if (v == true) {
+                                                                                      careerSubjectsSelected.add(subject);
+                                                                                      findTeachers(subjectName);
+                                                                                      removeListFromList(careerSubjectsDeSelected, subject);
+                                                                                    } else {
+                                                                                      removeListFromList(careerSubjectsSelected, subject);
+                                                                                      if (teachersDeSelected.containsKey(subjectName)) {
+                                                                                        teachersDeSelected.remove(subjectName);
+                                                                                      }
+                                                                                      if (teachersSelected.containsKey(subjectName)) {
+                                                                                        teachersSelected.remove(subjectName);
+                                                                                      }
+                                                                                    }
+                                                                                  });
+                                                                                },
+                                                                                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                                                                                shape: RoundedRectangleBorder(
+                                                                                  borderRadius: BorderRadius.circular(8),
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                          Expanded(
+                                                                            child:
+                                                                                Container(
+                                                                              decoration: BoxDecoration(
+                                                                                borderRadius: BorderRadius.circular(8),
+                                                                                border: Border.all(
+                                                                                  color: Colors.blueAccent.withOpacity(0.10),
+                                                                                ),
+                                                                              ),
+                                                                              margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+                                                                              child: CheckboxListTile(
+                                                                                title: const Text("No incluir"),
+                                                                                value: findListfromLIST(careerSubjectsDeSelected, subject),
+                                                                                activeColor: Colors.blueAccent,
+                                                                                onChanged: (v) {
+                                                                                  setState(() {
+                                                                                    if (v == true) {
+                                                                                      careerSubjectsDeSelected.add(subject);
+                                                                                      removeListFromList(careerSubjectsSelected, subject);
+                                                                                      if (teachersDeSelected.containsKey(subjectName)) {
+                                                                                        teachersDeSelected.remove(subjectName);
+                                                                                      }
+                                                                                    } else {
+                                                                                      removeListFromList(careerSubjectsDeSelected, subject);
+                                                                                    }
+                                                                                  });
+                                                                                },
+                                                                                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                                                                                shape: RoundedRectangleBorder(
+                                                                                  borderRadius: BorderRadius.circular(8),
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                      // Show teacher preferences only if subject is included
+                                                                      if (findListfromLIST(
+                                                                          careerSubjectsSelected,
+                                                                          subject))
+                                                                        Container(
+                                                                          margin: const EdgeInsets
+                                                                              .only(
+                                                                              left: 32,
+                                                                              bottom: 8,
+                                                                              top: 2),
+                                                                          decoration:
+                                                                              BoxDecoration(
+                                                                            color:
+                                                                                Colors.blueAccent.withOpacity(0.07),
+                                                                            borderRadius:
+                                                                                BorderRadius.circular(8),
+                                                                            border:
+                                                                                Border.all(
+                                                                              color: Colors.blueAccent.withOpacity(0.10),
+                                                                            ),
+                                                                          ),
+                                                                          child:
+                                                                              Padding(
+                                                                            padding:
+                                                                                const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
+                                                                            child:
+                                                                                Column(
+                                                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                                                              children: [
+                                                                                const Padding(
+                                                                                  padding: EdgeInsets.only(left: 4.0, bottom: 4.0),
+                                                                                  child: Text(
+                                                                                    'Preferencias de profesor:',
+                                                                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                                                                  ),
+                                                                                ),
+                                                                                const SizedBox(height: 4),
+                                                                                if (teachers[subjectName] != null)
+                                                                                  Wrap(
+                                                                                    spacing: 0,
+                                                                                    runSpacing: 0,
+                                                                                    children: List.generate(
+                                                                                      teachers[subjectName]!.length,
+                                                                                      (idx) {
+                                                                                        final teacher = teachers[subjectName]![idx];
+                                                                                        return SizedBox(
+                                                                                          width: MediaQuery.of(context).size.width,
+                                                                                          child: Row(
+                                                                                            children: [
+                                                                                              Expanded(
+                                                                                                child: Container(
+                                                                                                  decoration: BoxDecoration(
+                                                                                                    borderRadius: BorderRadius.circular(8),
+                                                                                                    border: Border.all(
+                                                                                                      color: Colors.blueAccent.withOpacity(0.10),
+                                                                                                    ),
+                                                                                                  ),
+                                                                                                  margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+                                                                                                  child: CheckboxListTile(
+                                                                                                    title: Text(teacher),
+                                                                                                    value: teachersSelected[subjectName]!.contains(teacher),
+                                                                                                    activeColor: Colors.blueAccent,
+                                                                                                    onChanged: (checked) {
+                                                                                                      setState(() {
+                                                                                                        if (checked!) {
+                                                                                                          teachersSelected[subjectName]!.add(teacher);
+                                                                                                          teachersDeSelected[subjectName]!.remove(teacher);
+                                                                                                        } else {
+                                                                                                          teachersSelected[subjectName]!.remove(teacher);
+                                                                                                        }
+                                                                                                      });
+                                                                                                    },
+                                                                                                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                                                                                                    dense: true,
+                                                                                                    controlAffinity: ListTileControlAffinity.leading,
+                                                                                                    subtitle: const Text('Preferente', style: TextStyle(fontSize: 12)),
+                                                                                                    shape: RoundedRectangleBorder(
+                                                                                                      borderRadius: BorderRadius.circular(8),
+                                                                                                    ),
+                                                                                                  ),
+                                                                                                ),
+                                                                                              ),
+                                                                                              Expanded(
+                                                                                                child: Container(
+                                                                                                  decoration: BoxDecoration(
+                                                                                                    borderRadius: BorderRadius.circular(8),
+                                                                                                    border: Border.all(
+                                                                                                      color: Colors.blueAccent.withOpacity(0.10),
+                                                                                                    ),
+                                                                                                  ),
+                                                                                                  margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+                                                                                                  child: CheckboxListTile(
+                                                                                                    value: teachersDeSelected[subjectName]!.contains(teacher),
+                                                                                                    activeColor: Colors.blueAccent,
+                                                                                                    onChanged: (checked) {
+                                                                                                      setState(() {
+                                                                                                        if (checked!) {
+                                                                                                          teachersDeSelected[subjectName]!.add(teacher);
+                                                                                                          teachersSelected[subjectName]!.remove(teacher);
+                                                                                                        } else {
+                                                                                                          teachersDeSelected[subjectName]!.remove(teacher);
+                                                                                                        }
+                                                                                                      });
+                                                                                                    },
+                                                                                                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                                                                                                    dense: true,
+                                                                                                    controlAffinity: ListTileControlAffinity.leading,
+                                                                                                    subtitle: const Text('No preferente', style: TextStyle(fontSize: 12)),
+                                                                                                    shape: RoundedRectangleBorder(
+                                                                                                      borderRadius: BorderRadius.circular(8),
+                                                                                                    ),
+                                                                                                  ),
+                                                                                                ),
+                                                                                              ),
+                                                                                            ],
+                                                                                          ),
+                                                                                        );
+                                                                                      },
+                                                                                    ),
+                                                                                  ),
+                                                                              ],
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                    ],
                                                                   ),
                                                                 ),
                                                               ),
-                                                              if (isSelected)
-                                                                Container(
-                                                                  margin:
-                                                                      const EdgeInsets
-                                                                          .only(
-                                                                          left:
-                                                                              32,
-                                                                          bottom:
-                                                                              8,
-                                                                          top:
-                                                                              2),
-                                                                  decoration:
-                                                                      BoxDecoration(
-                                                                    color: Colors
-                                                                        .blueAccent
-                                                                        .withOpacity(
-                                                                            0.07),
-                                                                    borderRadius:
-                                                                        BorderRadius
-                                                                            .circular(8),
-                                                                    border:
-                                                                        Border
-                                                                            .all(
-                                                                      color: Colors
-                                                                          .blueAccent
-                                                                          .withOpacity(
-                                                                              0.10),
-                                                                    ),
-                                                                  ),
-                                                                  child:
-                                                                      Padding(
-                                                                    padding: const EdgeInsets
-                                                                        .symmetric(
-                                                                        vertical:
-                                                                            8.0,
-                                                                        horizontal:
-                                                                            8.0),
-                                                                    child:
-                                                                        Column(
-                                                                      crossAxisAlignment:
-                                                                          CrossAxisAlignment
-                                                                              .start,
-                                                                      children: [
-                                                                        const Padding(
-                                                                          padding: EdgeInsets.only(
-                                                                              left: 4.0,
-                                                                              bottom: 4.0),
-                                                                          child:
-                                                                              Text(
-                                                                            'Preferencias de profesor:',
-                                                                            style:
-                                                                                TextStyle(fontWeight: FontWeight.bold),
-                                                                          ),
-                                                                        ),
-                                                                        const SizedBox(
-                                                                            height:
-                                                                                4),
-                                                                        Wrap(
-                                                                          spacing:
-                                                                              0,
-                                                                          runSpacing:
-                                                                              0,
-                                                                          children:
-                                                                              List.generate(
-                                                                            teachers[subjectName]!.length,
-                                                                            (idx) {
-                                                                              final teacher = teachers[subjectName]![idx];
-                                                                              return SizedBox(
-                                                                                width: MediaQuery.of(context).size.width,
-                                                                                child: Row(
-                                                                                  children: [
-                                                                                    Expanded(
-                                                                                      child: Container(
-                                                                                        decoration: BoxDecoration(
-                                                                                          borderRadius: BorderRadius.circular(8),
-                                                                                          border: Border.all(
-                                                                                            color: Colors.blueAccent.withOpacity(0.10),
-                                                                                          ),
-                                                                                        ),
-                                                                                        margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
-                                                                                        child: CheckboxListTile(
-                                                                                          title: Text(teacher),
-                                                                                          value: teachersSelected[subjectName] == teacher,
-                                                                                          activeColor: Colors.blueAccent,
-                                                                                          onChanged: (checked) {
-                                                                                            setState(() {
-                                                                                              if (checked!) {
-                                                                                                teachersSelected[subjectName] = teacher;
-                                                                                                teachersDeSelected.remove(subjectName);
-                                                                                              } else {
-                                                                                                teachersSelected.remove(subjectName);
-                                                                                              }
-                                                                                            });
-                                                                                          },
-                                                                                          contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                                                                                          dense: true,
-                                                                                          controlAffinity: ListTileControlAffinity.leading,
-                                                                                          subtitle: const Text('Preferente', style: TextStyle(fontSize: 12)),
-                                                                                          shape: RoundedRectangleBorder(
-                                                                                            borderRadius: BorderRadius.circular(8),
-                                                                                          ),
-                                                                                        ),
-                                                                                      ),
-                                                                                    ),
-                                                                                    Expanded(
-                                                                                      child: Container(
-                                                                                        decoration: BoxDecoration(
-                                                                                          borderRadius: BorderRadius.circular(8),
-                                                                                          border: Border.all(
-                                                                                            color: Colors.blueAccent.withOpacity(0.10),
-                                                                                          ),
-                                                                                        ),
-                                                                                        margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
-                                                                                        child: CheckboxListTile(
-                                                                                          value: teachersDeSelected[subjectName] == teacher,
-                                                                                          activeColor: Colors.blueAccent,
-                                                                                          onChanged: (checked) {
-                                                                                            setState(() {
-                                                                                              if (checked!) {
-                                                                                                teachersDeSelected[subjectName] = teacher;
-                                                                                                teachersSelected.remove(subjectName);
-                                                                                              } else {
-                                                                                                teachersDeSelected.remove(subjectName);
-                                                                                              }
-                                                                                            });
-                                                                                          },
-                                                                                          contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                                                                                          dense: true,
-                                                                                          controlAffinity: ListTileControlAffinity.leading,
-                                                                                          subtitle: const Text('No preferente', style: TextStyle(fontSize: 12)),
-                                                                                          shape: RoundedRectangleBorder(
-                                                                                            borderRadius: BorderRadius.circular(8),
-                                                                                          ),
-                                                                                        ),
-                                                                                      ),
-                                                                                    ),
-                                                                                  ],
-                                                                                ),
-                                                                              );
-                                                                            },
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                    ),
-                                                                  ),
-                                                                ),
                                                               const Divider(
                                                                 height: 1,
                                                                 thickness: 0.5,
@@ -688,7 +745,7 @@ class _FiltersViewState extends State<FiltersView> {
                                                             ],
                                                           ),
                                                         );
-                                                      }).toList(),
+                                                      }),
                                                     ],
                                                   ),
                                                 ),

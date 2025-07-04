@@ -24,13 +24,14 @@ void checkMethods(List<List<dynamic>> schedule) {
   }
 }
 
-  List<List<dynamic>> preSelectedWeightedRandomSelection(
+List<List<dynamic>> preSelectedWeightedRandomSelection(
   List<List<dynamic>> schedule,
   int size,
   List<int> weights,
   List<dynamic> preSelected,
   List<int> semesters,
-)  {
+  List<dynamic> preBannedSubjects,
+) {
   List<List<dynamic>> selectedClasses = [];
   // Using a Set for faster "contains" checks.
   Set<dynamic> bannedSubjects = {};
@@ -46,7 +47,8 @@ void checkMethods(List<List<dynamic>> schedule) {
       int index = maxWeightSubject(weights, schedule, pre[1]);
       var candidate = schedule[index];
       // Check if candidate is valid and not already banned or is not selectable
-      if (checkSubject(selectedClasses, candidate,semesters) && !bannedSubjects.contains(candidate)) {
+      if (checkSubject(selectedClasses, candidate, semesters) &&
+          !bannedSubjects.contains(candidate)) {
         selectedClasses.add(candidate);
         bannedSubjects.add(candidate);
         found = true;
@@ -59,7 +61,8 @@ void checkMethods(List<List<dynamic>> schedule) {
     }
     // If no valid candidate was found, consider how to handle it:
     if (!found) {
-      print("Warning: Unable to select a valid preselected subject for ${pre[1]} after many attempts.");
+      print(
+          "Warning: Unable to select a valid preselected subject for ${pre[1]} after many attempts.");
       // Optionally, you can decide to break out or continue.
       //
       //
@@ -76,7 +79,26 @@ void checkMethods(List<List<dynamic>> schedule) {
       return selectedClasses; // No more valid candidates available.
     }
     var candidate = schedule[index];
-    if (checkSubject(selectedClasses, candidate,semesters) && !bannedSubjects.contains(candidate)) {
+
+    if (checkIfBanned(preBannedSubjects, candidate)) {
+      weights[index] = -1; // Mark as checked
+      continue; // Skip to the next iteration if banned
+    }
+
+    bool isBanned = false;
+    for (var bannedSubject in bannedSubjects) {
+      if (bannedSubject[1] == candidate[1]) {
+        isBanned = true;
+        break;
+      }
+    }
+    if (isBanned) {
+      weights[index] = -1; // Mark as checked
+      continue; // Skip to the next iteration if banned
+    }
+
+    if (checkSubject(selectedClasses, candidate, semesters) &&
+        !bannedSubjects.contains(candidate)) {
       selectedClasses.add(candidate);
     }
     bannedSubjects.add(candidate);
@@ -88,7 +110,8 @@ void checkMethods(List<List<dynamic>> schedule) {
   //
   //
   if (selectedClasses.length < size) {
-    print("Warning: Could only select ${selectedClasses.length} classes out of $size.");
+    print(
+        "Warning: Could only select ${selectedClasses.length} classes out of $size.");
   }
 
   return selectedClasses;
