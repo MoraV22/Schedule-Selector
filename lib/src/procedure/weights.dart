@@ -6,10 +6,10 @@ import 'package:schedule_selector/src/procedure/utils.dart';
 /// [startPreference]: User's preferred start time.
 /// [endPreference]: User's preferred end time.
 /// [semesters]: List of semesters the user is interested in.
-List<int> calculateWeight(
+List<int> calculateWeights(
   List<List<dynamic>> careerSchedule,
-  String startPreference,
-  String endPreference,
+  String startHour,
+  String endHour,
   List<int> semesters,
   Map<String, List<String>> teachersSelected,
   Map<String, List<String>> teachersDeSelected,
@@ -17,8 +17,8 @@ List<int> calculateWeight(
 ) {
   List<int> weights =
       List<int>.filled(careerSchedule.length, 0, growable: false);
-  DateTime startTimePreference = fromStringToDateTime(startPreference);
-  DateTime endTimePreference = fromStringToDateTime(endPreference);
+  DateTime startTime = fromStringToDateTime(startHour);
+  DateTime endTime = fromStringToDateTime(endHour);
 
   for (var subject in careerSchedule) {
     // Avoid processing null subjects (bug)
@@ -32,8 +32,8 @@ List<int> calculateWeight(
       if (timeOverlap(
         fromStringToDateTime(subject[4]),
         fromStringToDateTime(subject[5]),
-        startTimePreference,
-        endTimePreference,
+        startTime,
+        endTime,
       )) {
         weight += 7;
       }
@@ -47,8 +47,8 @@ List<int> calculateWeight(
       if (timeOverlap(
         fromStringToDateTime(subject[7]),
         fromStringToDateTime(subject[8]),
-        startTimePreference,
-        endTimePreference,
+        startTime,
+        endTime,
       )) {
         weight += 7;
       }
@@ -61,8 +61,8 @@ List<int> calculateWeight(
       if (timeOverlap(
         fromStringToDateTime(subject[10]),
         fromStringToDateTime(subject[11]),
-        startTimePreference,
-        endTimePreference,
+        startTime,
+        endTime,
       )) {
         weight += 7;
       }

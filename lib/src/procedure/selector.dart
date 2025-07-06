@@ -24,45 +24,45 @@ void checkMethods(List<List<dynamic>> schedule) {
   }
 }
 
-List<List<dynamic>> preSelectedWeightedRandomSelection(
-  List<List<dynamic>> schedule,
-  int size,
+List<List<dynamic>> weightedRandomSelection(
+  List<List<dynamic>> careerSchedule,
+  int numSelectedSubjects,
   List<int> weights,
-  List<dynamic> preSelected,
+  List<dynamic> subjectsSelected,
   List<int> semesters,
-  List<dynamic> preBannedSubjects,
+  List<dynamic> subjectsBanned,
 ) {
-  List<List<dynamic>> selectedClasses = [];
+  List<List<dynamic>> classes = [];
   // Using a Set for faster "contains" checks.
-  Set<dynamic> bannedSubjects = {};
+  Set<dynamic> bannsContainer = {};
   const int maxAttempts = 1000; // Limit to prevent infinite loops.
 
   // Process preselected classes first.
-  for (var pre in preSelected) {
+  for (var subject in subjectsSelected) {
     int attempts = 0;
     bool found = false;
     // Loop until we find a valid candidate for the preselected subject.
     while (!found && attempts < maxAttempts) {
       attempts++;
-      int index = maxWeightSubject(weights, schedule, pre[1]);
-      var candidate = schedule[index];
+      int index = maxWeightSubject(weights, careerSchedule, subject[1]);
+      var candidate = careerSchedule[index];
       // Check if candidate is valid and not already banned or is not selectable
-      if (checkSubject(selectedClasses, candidate, semesters) &&
-          !bannedSubjects.contains(candidate)) {
-        selectedClasses.add(candidate);
-        bannedSubjects.add(candidate);
+      if (checkSubject(classes, candidate, semesters) &&
+          !bannsContainer.contains(candidate)) {
+        classes.add(candidate);
+        bannsContainer.add(candidate);
         found = true;
         weights[index] = -1;
         // Mark this every candidate as checked
       } else {
-        bannedSubjects.add(candidate);
+        bannsContainer.add(candidate);
         weights[index] = -1;
       }
     }
     // If no valid candidate was found, consider how to handle it:
     if (!found) {
       print(
-          "Warning: Unable to select a valid preselected subject for ${pre[1]} after many attempts.");
+          "Warning: Unable to select a valid preselected subject for ${subject[1]} after many attempts.");
       // Optionally, you can decide to break out or continue.
       //
       //
@@ -71,23 +71,23 @@ List<List<dynamic>> preSelectedWeightedRandomSelection(
 
   // Reset attempts for the random selection loop.
   int attempts = 0;
-  while (selectedClasses.length < size && attempts < maxAttempts) {
+  while (classes.length < numSelectedSubjects && attempts < maxAttempts) {
     attempts++;
     int index = randomWeightedSelection(weights);
 
     if (index == -1) {
-      return selectedClasses; // No more valid candidates available.
+      return classes; // No more valid candidates available.
     }
-    var candidate = schedule[index];
+    var subject = careerSchedule[index];
 
-    if (checkIfBanned(preBannedSubjects, candidate)) {
+    if (checkIfBanned(subjectsBanned, subject)) {
       weights[index] = -1; // Mark as checked
       continue; // Skip to the next iteration if banned
     }
 
     bool isBanned = false;
-    for (var bannedSubject in bannedSubjects) {
-      if (bannedSubject[1] == candidate[1]) {
+    for (var bannedSubject in bannsContainer) {
+      if (bannedSubject[1] == subject[1]) {
         isBanned = true;
         break;
       }
@@ -97,11 +97,11 @@ List<List<dynamic>> preSelectedWeightedRandomSelection(
       continue; // Skip to the next iteration if banned
     }
 
-    if (checkSubject(selectedClasses, candidate, semesters) &&
-        !bannedSubjects.contains(candidate)) {
-      selectedClasses.add(candidate);
+    if (checkSubject(classes, subject, semesters) &&
+        !bannsContainer.contains(subject)) {
+      classes.add(subject);
     }
-    bannedSubjects.add(candidate);
+    bannsContainer.add(subject);
     weights[index] = -1;
   }
 
@@ -109,10 +109,10 @@ List<List<dynamic>> preSelectedWeightedRandomSelection(
   // you could either return what you've got or throw an error.
   //
   //
-  if (selectedClasses.length < size) {
+  if (classes.length < numSelectedSubjects) {
     print(
-        "Warning: Could only select ${selectedClasses.length} classes out of $size.");
+        "Warning: Could only select ${classes.length} classes out of $numSelectedSubjects.");
   }
 
-  return selectedClasses;
+  return classes;
 }

@@ -41,7 +41,6 @@ bool overlappingCheck(List subject1, List subject2) {
 
 bool semesterCheck(List<int> semesters, List subject) {
   // Check if the subject's semester is in the list of semesters
-
   if (semesters.contains(subject[0])) {
     return true;
   }
@@ -76,13 +75,13 @@ int indexOfTime(String time) {
 }
 
 //Check overlapping, redundance and semester range constraints
-bool checkSubject(var subjects, var subject1, List<int> semesters) {
-  if (!semesterCheck(semesters, subject1)) {
+bool checkSubject(var subjects, var subjectParam, List<int> semesters) {
+  if (!semesterCheck(semesters, subjectParam)) {
     return false;
   }
-  for (var subject in subjects) {
-    if (sameSubjectCheck(subject1, subject) ||
-        overlappingCheck(subject1, subject)) {
+  for (var subjectVar in subjects) {
+    if (sameSubjectCheck(subjectParam, subjectVar) ||
+        overlappingCheck(subjectParam, subjectVar)) {
       return false;
     }
   }
@@ -142,8 +141,8 @@ List<int> semesterRange(String period) {
   List<String> periods = List.generate(
     30, // Generate items from 2025A to 2010B
     (index) {
-      int year = 2025 - ((index + 1) ~/ 2);
-      String semester = (index % 2 == 0) ? "A" : "B";
+      int year = 2025 - ((index) ~/ 2);
+      String semester = (index % 2 == 0) ? "B" : "A";
       return '$year$semester'; // Return the formatted string
     },
   );
@@ -211,4 +210,45 @@ bool checkIfBanned(List<dynamic> preBannedSubjects, List<dynamic> candidate) {
     }
   }
   return false; // The candidate is not banned
+}
+
+String formatTime(double value) {
+  int hour = value.floor();
+  int minute = ((value - hour) * 60).round();
+  return '$hour:${minute.toString().padLeft(2, '0')}';
+}
+
+Map<String, int> getColorLabels(List<List<String?>> cells) {
+  Map<String, int> colorLabels = {};
+  int label = 1;
+  for (var row in cells) {
+    for (var cell in row) {
+      if (cell != null) {
+        if (!colorLabels.containsKey(cell)) {
+          colorLabels[cell] = label; // Assign a new label
+          label++;
+        }
+      }
+    }
+  }
+  return colorLabels;
+}
+
+int getColor(int n) {
+  const colors = [
+    0xFFFF0000, // Red
+    0xFF0000FF, // Blue
+    0xFF00FF00, // Green
+    0xFFFFA500, // Orange
+    0xFF800080, // Purple
+    0xFFFFFF00, // Yellow
+    0xFF00FFFF, // Cyan
+    0xFFFF69B4, // Pink
+    0xFF008080, // Teal
+    0xFF4B0082, // Indigo
+    0xFFFFFFFF, // White
+    0xFFFFC107, // Amber
+  ];
+
+  return colors[n];
 }

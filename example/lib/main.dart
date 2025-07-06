@@ -82,12 +82,11 @@ class SimplePage extends StatelessWidget {
     );
   }
 }
-//Improve calendar view
-//Refactor filters view
-//Standardize var names and datatypes
+
+
 //Redirect to filters view after every reload of the calendar
 //Export some schedule configurations PDF
 //Dark mode support
 //Keyboard navigation support
 //Create tests 
-//Implement api data
+//Redo calendar view

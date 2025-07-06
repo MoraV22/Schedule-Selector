@@ -4,16 +4,13 @@ import 'package:schedule_selector/src/procedure/weights.dart';
 import 'package:schedule_selector/src/procedure/utils.dart';
 
 class Parse {
+  Parse._internal();
   // Private constructor for singleton
   static final Parse _instance = Parse._internal();
-
-  Parse._internal();
-
   // Factory constructor with no parameters
   factory Parse() {
     return _instance;
   }
-
   // Factory constructor to return the same instance with parameters
   factory Parse.withParameters(
       String startHour,
@@ -24,18 +21,31 @@ class Parse {
       Map<String, List<String>> teachersDeSelected,
       List<bool> preferedDays,
       List<dynamic> preBannedSubjects) {
-    _instance.startHourPreference = startHour;
-    _instance.endHourPreference = endHour;
-    _instance.subjectsToTake = subjectsToTake;
-    _instance.preSelectedSubjects = preSelectedSubjects;
+    _instance.startHour = startHour;
+    _instance.endHour = endHour;
+    _instance.numSelectedSubjects = subjectsToTake;
+    _instance.subjectsSelected = preSelectedSubjects;
     _instance.teachersSelected = teachersSelected;
     _instance.teachersDeSelected = teachersDeSelected;
     _instance.preferedDays = preferedDays;
-    _instance.preBannedSubjects = preBannedSubjects;
+    _instance.subjectsBanned = preBannedSubjects;
     return _instance;
   }
 
   List<List<dynamic>> careerSchedule = [];
+  late String startHour;
+  late String endHour;
+  late int numSelectedSubjects;
+  late String? period = "";
+  late List<int> semesters = [];
+  late Map<String, List<String>> teachersSelected = {};
+  late Map<String, List<String>> teachersDeSelected = {};
+  late List<bool> preferedDays = [];
+  late List<dynamic> subjectsBanned = [];
+  late List<dynamic> subjectsSelected = [];
+  bool change = false;
+  //keep track of a change in career or study plan
+  //to know if we need to update the schedule var
 
   void setCareerSchedule(List<List<dynamic>> careerSchedule) {
     this.careerSchedule = careerSchedule;
@@ -43,58 +53,38 @@ class Parse {
 
   // Initialize events with null values
   // which represent empty slots
-  List<List<String?>> events =
+  List<List<String?>> cells =
       List.generate(6, (_) => List.generate(30, (_) => null));
 
-  List<List<String?>> getEvents() {
-    return events;
+  List<List<String?>> getCells() {
+    return cells;
   }
 
   String getStartHour() {
-    return startHourPreference;
+    return startHour;
   }
 
   String getEndHour() {
-    return endHourPreference;
+    return endHour;
   }
-
-  late String startHourPreference;
-  late String endHourPreference;
-  late int subjectsToTake;
-  late String? period = "";
-  late List<int> semesters = [];
-  late Map<String, List<String>> teachersSelected = {};
-  late Map<String, List<String>> teachersDeSelected = {};
-  late List<bool> preferedDays = [];
-  late List<dynamic> preBannedSubjects = [];
-  bool change = false;
-  //keep track of a change in career or study plan
-  //to know if we need to update the schedule var
-  late List<dynamic> preSelectedSubjects = [];
 
   void setPeriod(String period) {
     this.period = period;
     semesters = semesterRange(period);
   }
 
-  List<List<String?>> setEvents() {
+  List<List<String?>> setCells() {
     // Reinitialize events with null values
-    events = List.generate(6, (_) => List.generate(30, (_) => null));
-    List<int> weightsList = calculateWeight(
+    cells = List.generate(6, (_) => List.generate(30, (_) => null));
+    List<int> weights = calculateWeights(careerSchedule, startHour, endHour,
+        semesters, teachersSelected, teachersDeSelected, preferedDays);
+    List<List<dynamic>> classes = weightedRandomSelection(
         careerSchedule,
-        startHourPreference,
-        endHourPreference,
+        numSelectedSubjects,
+        weights,
+        subjectsSelected,
         semesters,
-        teachersSelected,
-        teachersDeSelected,
-        preferedDays);
-    List<List<dynamic>> classes = preSelectedWeightedRandomSelection(
-        careerSchedule,
-        subjectsToTake,
-        weightsList,
-        preSelectedSubjects,
-        semesters,
-        preBannedSubjects);
+        subjectsBanned);
     List<int> indexOfDays = [3, 6, 9];
     //those are the indexes of the days in every subject
     //of the career schedule
@@ -106,14 +96,14 @@ class Parse {
           String subjectPlaceholder =
               "Semestre:${subject[0]}\n${subject[1]}\n${subject[2]}";
           int column = subject[day];
-          setClass(column - 1, events, start, end, subjectPlaceholder);
+          setClass(column - 1, cells, start, end, subjectPlaceholder);
         }
       }
     }
-    return events;
+    return cells;
   }
 
-  List<List<dynamic>> getSubjectsBySemesters() {
+  List<List<dynamic>> getSubjectsXSemesters() {
     List<int> semesters = semesterRange(period!);
     List<dynamic> subject = [];
     //list of subjects to be added
@@ -148,7 +138,7 @@ class Parse {
     return selected;
   }
 
-  List<String> getTeachersForSubject(
+  List<String> getTeachersXSubject(
       String subjectName, List<List<dynamic>> careerSchedule) {
     List<String> teachers = [];
     for (var sameSubject in careerSchedule) {
