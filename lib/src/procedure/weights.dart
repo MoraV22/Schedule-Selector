@@ -79,9 +79,9 @@ List<int> calculateWeights(
 
     // Add weight based on teacher preference
     if (teachersSelected[subject[1]]!.contains(subject[2])) {
-      weight += 7;
+      weight += 10;
     } else if (teachersDeSelected[subject[1]]!.contains(subject[2])) {
-      weight -= 7;
+      weight -= 10;
     }
 
     // Assign calculated weight to the corresponding subject

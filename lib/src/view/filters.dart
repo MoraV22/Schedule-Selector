@@ -22,7 +22,7 @@ class FiltersView extends StatefulWidget {
 
 class _FiltersViewState extends State<FiltersView> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  bool proceed = false;
+  bool filtersSubmitted = false;
   RangeValues selectedHoursRange = const RangeValues(7, 21);
   int numSelectedSubjects = 6;
   String? selectedPeriod;
@@ -66,9 +66,10 @@ class _FiltersViewState extends State<FiltersView> {
   }
 
   void setFilters() {
-    if (proceed) return;
+    if (filtersSubmitted) return;
     final startHour = fromDoubleToStringTime(selectedHoursRange.start);
     final endHour = fromDoubleToStringTime(selectedHoursRange.end);
+    filtersSubmitted = true;
     final parser = Parse.withParameters(
         startHour,
         endHour,
@@ -77,8 +78,8 @@ class _FiltersViewState extends State<FiltersView> {
         teachersSelected,
         teachersDeSelected,
         preferedDays,
-        subjectsBanned);
-    proceed = true;
+        subjectsBanned,
+        filtersSubmitted);
     parser.setCells();
   }
 
@@ -110,7 +111,7 @@ class _FiltersViewState extends State<FiltersView> {
   }
 
   void _onCalendarPressed() {
-    if (proceed) {
+    if (filtersSubmitted) {
       if (widget.onNavigateCalendar != null) {
         widget.onNavigateCalendar!();
       } else {

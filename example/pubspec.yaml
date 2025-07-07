@@ -11,6 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   http: ^1.4.0
+  pdf: ^3.10.8
+  path_provider: ^2.1.2
+  open_file: ^3.3.2
   schedule_selector:
     path: ../ # Path to the local package directory
 

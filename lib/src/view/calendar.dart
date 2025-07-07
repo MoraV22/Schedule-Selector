@@ -1,13 +1,15 @@
 import 'package:schedule_selector/src/procedure/parse.dart';
 import 'package:schedule_selector/src/procedure/utils.dart';
 import 'package:flutter/material.dart';
+import 'dart:html' as html;
+import 'package:pdf/widgets.dart' as pw;
+import 'dart:typed_data';
+import 'package:schedule_selector/src/view/components/pdfComponent.dart';
 
 /// A refactored Calendario view using only low-to-mid level widgets
+
 class Calendar extends StatefulWidget {
-  const Calendar({
-    super.key,
-    this.onNavigateCalendar,
-  });
+  Calendar({super.key, this.onNavigateCalendar});
 
   /// Optional callbacks for navigation buttons
   final VoidCallback? onNavigateCalendar;
@@ -21,47 +23,30 @@ class _CalendarState extends State<Calendar> {
       List.generate(7, (_) => List.filled(30, null));
   List<List<List<String?>>> favorites = [];
   int favoriteIndex = 0;
-  late int startHourIndex;
-  late int endHourIndex;
+  Parse parse = Parse();
+  bool? filtersSubmitted = false;
+  late int startHourIndex = 0;
+  late int endHourIndex = 0;
   late Map<String, int> colorLabels;
 
   @override
   void initState() {
     super.initState();
+    filtersSubmitted = parse.getFiltersSubmitted();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkFilters();
+    });
+    _refreshCells();
   }
 
   void _refreshCells() {
     final parse = Parse();
     startHourIndex = indexOfTime(parse.getStartHour());
     endHourIndex = indexOfTime(parse.getEndHour());
-    parse.setCells();
     final newCells = parse.getCells();
     colorLabels = getColorLabels(newCells);
     setState(() => cells = newCells);
-  }
-
-  void _saveUnsave() {
-    if (favorites.contains(cells)) {
-      favorites.remove(cells);
-      favoriteIndex = favorites.length - 1;
-    } else {
-      favorites.add(cells);
-      favoriteIndex = favorites.length - 1;
-    }
-  }
-
-  void _nextFavorite() {
-    if (favoriteIndex < favorites.length - 1) {
-      favoriteIndex++;
-      setState(() => cells = favorites[favoriteIndex]);
-    }
-  }
-
-  void _previousFavorite() {
-    if (favoriteIndex > 0) {
-      favoriteIndex--;
-      setState(() => cells = favorites[favoriteIndex]);
-    }
+    parse.setCells();
   }
 
   void _onBackIconePressed() {
@@ -70,6 +55,42 @@ class _CalendarState extends State<Calendar> {
     } else {
       Navigator.of(context).pushNamed('/filters');
     }
+  }
+
+  void _checkFilters() {
+    if (!filtersSubmitted!) {
+      // If filters are not submitted, navigate to filters page
+      if (widget.onNavigateCalendar != null) {
+        widget.onNavigateCalendar!();
+      } else {
+        Navigator.of(context).pushNamed('/filters');
+      }
+    }
+  }
+
+  void _downloadSchedule() async {
+    final classes = parse.getClasses();
+    var finalClasses = normalizeClasses(classes);
+
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.Page(
+        build: (pw.Context context) => pw.Center(
+          child: pdfschedule(finalClasses),
+        ),
+      ),
+    );
+
+    // Get the PDF bytes
+    Uint8List bytes = await pdf.save();
+    // Create a blob and download it
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', 'horario.pdf')
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 
   @override
@@ -126,27 +147,18 @@ class _CalendarState extends State<Calendar> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.save, color: Colors.white),
-                          tooltip: 'Save/Unsave',
-                          onPressed: _saveUnsave,
-                        ),
-                        IconButton(
-                          icon:
-                              const Icon(Icons.arrow_back, color: Colors.white),
-                          tooltip: 'Previous',
-                          onPressed: _previousFavorite,
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.arrow_forward,
-                              color: Colors.white),
-                          tooltip: 'Next',
-                          onPressed: _nextFavorite,
-                        ),
-                        IconButton(
                           icon: const Icon(Icons.refresh, color: Colors.white),
                           tooltip: 'Refresh',
                           onPressed: _refreshCells,
                         ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.download,
+                            color: Colors.white,
+                          ),
+                          tooltip: "Download",
+                          onPressed: _downloadSchedule,
+                        )
                       ],
                     ),
                   ),

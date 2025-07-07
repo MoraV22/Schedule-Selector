@@ -10,30 +10,32 @@ bool timeOverlap(
   return (start1.isBefore(end2) && end1.isAfter(start2));
 }
 
+void main() {}
+
 bool overlappingCheck(List subject1, List subject2) {
   // Initialize a list for matched days
   List<int> indexfOfDays = [3, 6, 9];
   DateFormat format = DateFormat('HH:mm');
-  DateTime start1;
-  DateTime end1;
-  DateTime start2;
-  DateTime end2;
-  for (int day in indexfOfDays) {
-    //known that the day var is the index, is taken as a dynamic pointer
-    if (subject1.length > day + 1 && subject2.length > day + 1) {
-      //check length of the list
-      if (subject1[day] != subject2[day]) {
-        //check if the days match
-        continue;
+
+  Map<int, int> coincidences = {};
+  for (int d1 in indexfOfDays) {
+    for (int d2 in indexfOfDays) {
+      if (subject1.length >= d1 + 1 && subject2.length >= d2 + 1) {
+        if (subject1[d1] == subject2[d2]) {
+          coincidences[d1] = d2;
+        }
       }
-      //if it does, then we can check the time
-      start1 = format.parse(subject1[day + 1]);
-      end1 = format.parse(subject1[day + 2]);
-      start2 = format.parse(subject2[day + 1]);
-      end2 = format.parse(subject2[day + 2]);
-      if (timeOverlap(start1, end1, start2, end2)) {
-        return true;
-      }
+    }
+  }
+
+  for (var coincidence in coincidences.entries) {
+    //if it does, then we can check the time
+    DateTime start1 = format.parse(subject1[coincidence.key + 1]);
+    DateTime end1 = format.parse(subject1[coincidence.key + 2]);
+    DateTime start2 = format.parse(subject2[coincidence.value + 1]);
+    DateTime end2 = format.parse(subject2[coincidence.value + 2]);
+    if (timeOverlap(start1, end1, start2, end2)) {
+      return true;
     }
   }
   return false;
@@ -75,13 +77,14 @@ int indexOfTime(String time) {
 }
 
 //Check overlapping, redundance and semester range constraints
-bool checkSubject(var subjects, var subjectParam, List<int> semesters) {
-  if (!semesterCheck(semesters, subjectParam)) {
+bool checkSubject(
+    List<List<dynamic>> classes, List<dynamic> candidate, List<int> semesters) {
+  if (!semesterCheck(semesters, candidate)) {
     return false;
   }
-  for (var subjectVar in subjects) {
-    if (sameSubjectCheck(subjectParam, subjectVar) ||
-        overlappingCheck(subjectParam, subjectVar)) {
+  for (var subjectVar in classes) {
+    if (sameSubjectCheck(candidate, subjectVar) ||
+        overlappingCheck(candidate, subjectVar)) {
       return false;
     }
   }
@@ -250,5 +253,38 @@ int getColor(int n) {
     0xFFFFC107, // Amber
   ];
 
-  return colors[n];
+  return colors[n - 1];
+}
+
+List<List<dynamic>> normalizeClasses(List<List<dynamic>> classes) {
+  String classesHours = "";
+  List<List<dynamic>> normalizedClasses = [];
+  Map<int, String> days = {
+    1: "Lunes",
+    2: "Martes",
+    3: "Miercoles",
+    4: "Jueves",
+    5: "Viernes",
+    6: "Sabado"
+  };
+
+  for (var classItem in classes) {
+    List<dynamic> classNormalized = [];
+    classNormalized.add(classItem[0]); // Semester
+    classNormalized.add(classItem[1]); // Subject
+    classNormalized.add(classItem[2]); // Teacher
+
+    for (int i = 3; i < classItem.length; i += 3) {
+      if (i + 2 < classItem.length) {
+        String day = days[classItem[i]] ?? "Unknown";
+        String start = classItem[i + 1];
+        String end = classItem[i + 2];
+        classesHours += "$day de $start a $end \n";
+      }
+    }
+    classNormalized.add(classesHours);
+    classesHours = "";
+    normalizedClasses.add(classNormalized);
+  }
+  return normalizedClasses;
 }

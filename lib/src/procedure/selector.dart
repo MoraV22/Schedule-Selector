@@ -45,7 +45,7 @@ List<List<dynamic>> weightedRandomSelection(
     while (!found && attempts < maxAttempts) {
       attempts++;
       int index = maxWeightSubject(weights, careerSchedule, subject[1]);
-      var candidate = careerSchedule[index];
+      List<dynamic> candidate = careerSchedule[index];
       // Check if candidate is valid and not already banned or is not selectable
       if (checkSubject(classes, candidate, semesters) &&
           !bannsContainer.contains(candidate)) {
