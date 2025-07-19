@@ -1,10 +1,61 @@
 import 'package:intl/intl.dart';
 import 'dart:math';
 
+/// Utility functions for schedule processing, validation, and time management.
+///
+/// This module provides essential utility functions used throughout the
+/// schedule selector system for:
+/// - Time conflict detection
+/// - Subject validation
+/// - Schedule constraint checking
+/// - Time format conversions
+/// - Calendar calculations
+
+/// Checks if two subjects are the same subject (same name).
+///
+/// This function compares the subject names (index 1) of two subject entries
+/// to determine if they represent the same course offered by different teachers
+/// or at different times.
+///
+/// ## Parameters
+/// - `subject1`: First subject to compare [semester, name, teacher, ...]
+/// - `subject2`: Second subject to compare [semester, name, teacher, ...]
+///
+/// ## Returns
+/// `true` if both subjects have the same name, `false` otherwise.
+///
+/// ## Example
+/// ```dart
+/// var math1 = [1, "Mathematics", "Prof. Smith", 2, "9:00", "11:00"];
+/// var math2 = [1, "Mathematics", "Prof. Johnson", 4, "14:00", "16:00"];
+/// print(sameSubjectCheck(math1, math2)); // true
+/// ```
 bool sameSubjectCheck(List<dynamic> subject1, List<dynamic> subject2) {
   return subject1[1] == subject2[1];
 }
 
+/// Checks if two time intervals overlap.
+///
+/// Determines whether two time periods have any overlapping minutes.
+/// This is used to detect scheduling conflicts between subjects.
+///
+/// ## Parameters
+/// - `start1`: Start time of first interval
+/// - `end1`: End time of first interval
+/// - `start2`: Start time of second interval
+/// - `end2`: End time of second interval
+///
+/// ## Returns
+/// `true` if the time intervals overlap, `false` otherwise.
+///
+/// ## Example
+/// ```dart
+/// var start1 = DateTime.parse("2024-01-01 09:00:00");
+/// var end1 = DateTime.parse("2024-01-01 11:00:00");
+/// var start2 = DateTime.parse("2024-01-01 10:00:00");
+/// var end2 = DateTime.parse("2024-01-01 12:00:00");
+/// print(timeOverlap(start1, end1, start2, end2)); // true
+/// ```
 bool timeOverlap(
     DateTime start1, DateTime end1, DateTime start2, DateTime end2) {
   return (start1.isBefore(end2) && end1.isAfter(start2));
@@ -12,6 +63,30 @@ bool timeOverlap(
 
 void main() {}
 
+/// Checks if two subjects have overlapping schedules on any shared days.
+///
+/// This function performs comprehensive conflict detection by:
+/// 1. Identifying days when both subjects are scheduled
+/// 2. Checking for time overlaps on those shared days
+/// 3. Accounting for subjects with multiple weekly sessions
+///
+/// ## Parameters
+/// - `subject1`: First subject with schedule [semester, name, teacher, day1, start1, end1, ...]
+/// - `subject2`: Second subject with schedule [semester, name, teacher, day1, start1, end1, ...]
+///
+/// ## Returns
+/// `true` if subjects overlap on any day, `false` otherwise.
+///
+/// ## Schedule Format
+/// Each subject can have multiple time slots at indices [3,6,9] for days
+/// and [4,5], [7,8], [10,11] for start/end times respectively.
+///
+/// ## Example
+/// ```dart
+/// var prog1 = [1, "Programming", "Smith", 2, "9:00", "11:00", 4, "9:00", "11:00"];
+/// var math1 = [1, "Mathematics", "Johnson", 2, "10:00", "12:00"];
+/// print(overlappingCheck(prog1, math1)); // true (overlaps on day 2)
+/// ```
 bool overlappingCheck(List subject1, List subject2) {
   // Initialize a list for matched days
   List<int> indexfOfDays = [3, 6, 9];
@@ -41,6 +116,25 @@ bool overlappingCheck(List subject1, List subject2) {
   return false;
 }
 
+/// Validates if a subject belongs to allowed semesters.
+///
+/// This function checks whether a subject's semester is within the list of
+/// semesters that the student can take based on their entry period and
+/// academic progress.
+///
+/// ## Parameters
+/// - `semesters`: List of allowed semester numbers (e.g., [1, 2, 3, 4])
+/// - `subject`: Subject array where index 0 contains the semester number
+///
+/// ## Returns
+/// `true` if the subject's semester is in the allowed list, `false` otherwise.
+///
+/// ## Example
+/// ```dart
+/// var allowedSemesters = [1, 2, 3];
+/// var subject = [2, "Mathematics", "Prof. Smith", 2, "9:00", "11:00"];
+/// print(semesterCheck(allowedSemesters, subject)); // true
+/// ```
 bool semesterCheck(List<int> semesters, List subject) {
   // Check if the subject's semester is in the list of semesters
   if (semesters.contains(subject[0])) {
@@ -49,6 +143,22 @@ bool semesterCheck(List<int> semesters, List subject) {
   return false;
 }
 
+/// Formats time strings to ensure consistent HH:mm format.
+///
+/// Converts time strings that may have single-digit minutes to double-digit
+/// format for consistent parsing and display.
+///
+/// ## Parameters
+/// - `time`: Time string that may be in H:m or HH:mm format
+///
+/// ## Returns
+/// Properly formatted time string in HH:mm format.
+///
+/// ## Example
+/// ```dart
+/// print(stringDateTimeFormat("9:5")); // "9:50"
+/// print(stringDateTimeFormat("14:30")); // "14:30"
+/// ```
 String stringDateTimeFormat(String time) {
   // Check if the time string ends with ":0" and add a "0" if necessary
   if (RegExp(r"^\d{1,2}:\d{1}$").hasMatch(time)) {
@@ -57,6 +167,22 @@ String stringDateTimeFormat(String time) {
   return time;
 }
 
+/// Converts a decimal time value to HH:mm string format.
+///
+/// Transforms decimal hour representations (e.g., 9.5 for 9:30) into
+/// standard time format strings used throughout the application.
+///
+/// ## Parameters
+/// - `time`: Decimal time where .0 = :00 and .5 = :30
+///
+/// ## Returns
+/// Time string in HH:mm format.
+///
+/// ## Example
+/// ```dart
+/// print(fromDoubleToStringTime(9.0)); // "9:00"
+/// print(fromDoubleToStringTime(14.5)); // "14:30"
+/// ```
 String fromDoubleToStringTime(double time) {
   // Check if the time is a whole number
   if (time % 1 == 0) {
@@ -287,4 +413,43 @@ List<List<dynamic>> normalizeClasses(List<List<dynamic>> classes) {
     normalizedClasses.add(classNormalized);
   }
   return normalizedClasses;
+}
+
+/// Calculates how many consecutive time slots a subject occupies
+int calculateSubjectBlockHeight(
+    int dayIndex, int startHour, String subject, List<List<String?>> cells) {
+  int height = 1;
+  int currentHour = startHour + 1;
+
+  while (currentHour < cells[dayIndex].length &&
+      cells[dayIndex][currentHour] == subject) {
+    height++;
+    currentHour++;
+  }
+
+  return height;
+}
+
+/// Checks if the current cell is part of a subject block that started in a previous hour
+bool isPartOfPreviousBlock(
+    int dayIndex, int hourIndex, String cell, List<List<String?>> cells) {
+  if (hourIndex == 0) return false;
+  return cells[dayIndex][hourIndex - 1] == cell;
+}
+
+/// Checks if the current cell is the start of a subject block (spanning multiple time slots)
+bool isStartOfSubjectBlock(
+    int dayIndex, int hourIndex, String cell, List<List<String?>> cells) {
+  // Check if previous hour has the same subject
+  if (hourIndex > 0 && cells[dayIndex][hourIndex - 1] == cell) {
+    return false; // This is a continuation, not the start
+  }
+
+  // Check if next hour has the same subject (making this the start of a block)
+  if (hourIndex < cells[dayIndex].length - 1 &&
+      cells[dayIndex][hourIndex + 1] == cell) {
+    return true; // This is the start of a multi-hour block
+  }
+
+  return false; // This is a single-hour subject
 }

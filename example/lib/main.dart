@@ -1000,8 +1000,3 @@ class SimplePage extends StatelessWidget {
     );
   }
 }
-
-
-//Documentation
-//Create tests 
-//Redo calendar view

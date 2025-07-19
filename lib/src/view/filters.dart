@@ -3,7 +3,39 @@ import 'package:schedule_selector/src/procedure/parse.dart';
 import 'package:schedule_selector/src/procedure/utils.dart';
 import 'package:schedule_selector/src/view/components/filtersComponent.dart';
 
-/// A refactored FiltersView using only low-to-mid level widgets
+/// A comprehensive view for setting up schedule preferences and constraints.
+///
+/// The `FiltersView` widget provides a user-friendly interface for configuring
+/// schedule generation parameters including:
+/// - Entry period selection
+/// - Preferred time ranges
+/// - Number of subjects to take
+/// - Specific subject preferences
+///
+/// ## Usage
+///
+/// ```dart
+/// FiltersView(
+///   careerSchedule: careerScheduleData,
+///   onNavigateCalendar: () {
+///     // Handle navigation to calendar
+///   },
+/// )
+/// ```
+///
+/// ## Parameters
+///
+/// - `careerSchedule`: List of subjects with their schedule information
+/// - `onNavigateCalendar`: Optional callback for navigation to calendar view
+///
+/// ## Features
+///
+/// - **Period Selection**: Choose entry semester/year
+/// - **Time Preferences**: Set preferred study hours using range slider
+/// - **Subject Count**: Specify number of subjects to take per semester
+/// - **Subject Selection**: Choose specific subjects by semester
+/// - **Form Validation**: Ensures all required fields are completed
+/// - **Real-time Feedback**: Provides immediate validation and error messages
 class FiltersView extends StatefulWidget {
   const FiltersView({
     super.key,
@@ -11,6 +43,9 @@ class FiltersView extends StatefulWidget {
     this.onNavigateCalendar,
   });
 
+  /// List of academic subjects with their schedule information.
+  /// Each subject should follow the format:
+  /// [semester, subject_name, teacher, day1, start1, end1, day2, start2, end2]
   final List<List<dynamic>> careerSchedule;
 
   /// Optional callback when the calendar icon is pressed

@@ -1,11 +1,57 @@
 // ignore_for_file: avoid_print
 import 'package:schedule_selector/src/procedure/utils.dart';
 
-/// Calculates weights for each subject in the career schedule based on user preferences.
-/// [careerSchedule]: List of subjects with their schedules.
-/// [startPreference]: User's preferred start time.
-/// [endPreference]: User's preferred end time.
-/// [semesters]: List of semesters the user is interested in.
+/// Weight calculation system for intelligent subject selection.
+///
+/// This module implements algorithms to calculate preference weights for each
+/// subject in the career schedule, enabling intelligent selection based on:
+/// - Time preferences
+/// - Teacher preferences
+/// - Day preferences
+/// - Semester constraints
+///
+/// The weight system allows the schedule generator to prioritize subjects
+/// that better match user preferences while maintaining schedule feasibility.
+
+/// Calculates preference weights for all subjects in the career schedule.
+///
+/// This function analyzes each subject against user preferences and assigns
+/// numerical weights that influence the probability of selection during
+/// schedule generation. Higher weights indicate better matches to user preferences.
+///
+/// ## Weight Factors
+///
+/// - **Time Overlap**: +7 points if subject times overlap with preferred hours
+/// - **Preferred Days**: +5 points for preferred days, -5 for non-preferred days
+/// - **Teacher Preferences**: +10 for selected teachers, -10 for deselected teachers
+/// - **Semester Filter**: Only subjects in allowed semesters receive weights
+///
+/// ## Parameters
+///
+/// - `careerSchedule`: Complete list of available subjects with schedules
+/// - `startHour`: User's preferred start time (HH:mm format)
+/// - `endHour`: User's preferred end time (HH:mm format)
+/// - `semesters`: List of semesters the user can take
+/// - `teachersSelected`: Map of subject names to preferred teacher lists
+/// - `teachersDeSelected`: Map of subject names to avoided teacher lists
+/// - `preferedDays`: Boolean array for preferred days (Monday=0, Saturday=5)
+///
+/// ## Returns
+/// List of integer weights corresponding to each subject in careerSchedule.
+/// Weights of 0 or negative indicate subjects that don't meet constraints.
+///
+/// ## Example
+/// ```dart
+/// var weights = calculateWeights(
+///   careerSchedule,
+///   "8:00",
+///   "18:00",
+///   [1, 2, 3],
+///   {"Math": ["Prof. Smith"]},
+///   {"Math": ["Prof. Johnson"]},
+///   [true, true, true, true, true, false], // Mon-Fri preferred
+/// );
+/// ```
 List<int> calculateWeights(
   List<List<dynamic>> careerSchedule,
   String startHour,

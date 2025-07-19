@@ -3,6 +3,51 @@ import 'package:schedule_selector/src/procedure/selector.dart';
 import 'package:schedule_selector/src/procedure/weights.dart';
 import 'package:schedule_selector/src/procedure/utils.dart';
 
+/// Core singleton class that manages schedule generation and application state.
+///
+/// The `Parse` class serves as the central controller for the schedule selector
+/// system, handling all schedule generation logic, state management, and
+/// coordination between different components.
+///
+/// ## Singleton Pattern
+///
+/// This class implements the singleton pattern to ensure consistent state
+/// across the application:
+///
+/// ```dart
+/// // Get the singleton instance
+/// final parse = Parse();
+///
+/// // Or initialize with parameters
+/// final parse = Parse.withParameters(
+///   startHour: "8:00",
+///   endHour: "18:00",
+///   subjectsToTake: 6,
+///   preSelectedSubjects: [],
+///   teachersSelected: {},
+///   teachersDeSelected: {},
+///   preferedDays: [true, true, true, true, true, false],
+///   preBannedSubjects: [],
+///   filtersSubmitted: true,
+/// );
+/// ```
+///
+/// ## Core Functionality
+///
+/// - **Schedule Generation**: Creates optimized schedules based on preferences
+/// - **State Management**: Maintains filter settings and user preferences
+/// - **Conflict Detection**: Prevents overlapping subjects and constraints
+/// - **Weight Calculation**: Applies intelligent subject selection algorithms
+/// - **Data Processing**: Handles career schedule data and transformations
+///
+/// ## Key Methods
+///
+/// - `setCareerSchedule()`: Initialize the master schedule data
+/// - `setPeriod()`: Set the entry period and calculate available semesters
+/// - `setFilters()`: Apply user preferences and constraints
+/// - `getSchedule()`: Generate and return optimized schedule
+/// - `getSubjectsBySemesters()`: Organize subjects by semester
+/// - `refreshSchedule()`: Regenerate schedule with current settings
 class Parse {
   Parse._internal();
   // Private constructor for singleton

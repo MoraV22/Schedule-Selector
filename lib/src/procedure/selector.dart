@@ -1,6 +1,35 @@
 // ignore_for_file: avoid_print
 import 'utils.dart';
 
+/// Schedule selection algorithms and conflict detection utilities.
+///
+/// This module provides the core algorithms for intelligent subject selection,
+/// including weighted random selection, conflict validation, and constraint
+/// checking for academic schedule generation.
+
+/// Diagnostic function to check and report schedule conflicts.
+///
+/// Analyzes a complete schedule to identify and report:
+/// - Duplicate subjects (same subject with different teachers)
+/// - Time conflicts (overlapping schedules)
+///
+/// This function is primarily used for debugging and validation during
+/// development and testing phases.
+///
+/// ## Parameters
+/// - `schedule`: List of selected subjects to analyze
+///
+/// ## Output
+/// Prints conflict reports to console for debugging purposes.
+///
+/// ## Example
+/// ```dart
+/// var schedule = [
+///   [1, "Math", "Prof. A", 2, "9:00", "11:00"],
+///   [1, "Math", "Prof. B", 2, "10:00", "12:00"]
+/// ];
+/// checkMethods(schedule); // Prints overlap and duplicate warnings
+/// ```
 void checkMethods(List<List<dynamic>> schedule) {
   for (var subject1 in schedule) {
     for (var subject2 in schedule) {
