@@ -131,6 +131,10 @@ class Parse {
     return classes;
   }
 
+  List<bool> getPreferedDays() {
+    return preferedDays;
+  }
+
   void setCells() {
     // Reinitialize events with null values
     cells = List.generate(6, (_) => List.generate(30, (_) => null));
@@ -183,8 +187,6 @@ class Parse {
           selected[index].add(subject);
         }
         subject = [];
-      } else {
-        continue;
       }
     }
     return selected;

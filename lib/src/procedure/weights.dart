@@ -121,7 +121,7 @@ List<int> calculateWeights(
 
     // Add weight based on semester index
     int indexSemester = semesters.indexOf(subject[0]) + 1;
-    weight += indexSemester * 2;
+    weight += (semesters.length - indexSemester) * 2;
 
     // Add weight based on teacher preference
     if (teachersSelected[subject[1]]!.contains(subject[2])) {

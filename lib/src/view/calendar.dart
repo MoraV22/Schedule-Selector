@@ -66,6 +66,7 @@ class _CalendarState extends State<Calendar> {
   late int startHourIndex = 0;
   late int endHourIndex = 0;
   late Map<String, int> colorLabels;
+  late List<bool> preferedDays;
 
   @override
   void initState() {
@@ -81,6 +82,7 @@ class _CalendarState extends State<Calendar> {
     final parse = Parse();
     startHourIndex = indexOfTime(parse.getStartHour());
     endHourIndex = indexOfTime(parse.getEndHour());
+    preferedDays = parse.getPreferedDays();
     final newCells = parse.getCells();
     colorLabels = getColorLabels(newCells);
     setState(() => cells = newCells);
@@ -185,7 +187,8 @@ class _CalendarState extends State<Calendar> {
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: (hourIndex >= startHourIndex &&
-                            hourIndex <= endHourIndex)
+                            hourIndex <= endHourIndex &&
+                            preferedDays[dayIndex])
                         ? Color(getColor(colorLabels[cell]!))
                         : const Color.fromARGB(208, 91, 94, 95),
                     border: Border.all(color: Colors.grey[600]!, width: 1.5),
@@ -203,11 +206,13 @@ class _CalendarState extends State<Calendar> {
                       end: Alignment.bottomCenter,
                       colors: [
                         (hourIndex >= startHourIndex &&
-                                hourIndex <= endHourIndex)
+                                hourIndex <= endHourIndex &&
+                                preferedDays[dayIndex])
                             ? Color(getColor(colorLabels[cell]!))
                             : const Color.fromARGB(208, 91, 94, 95),
                         (hourIndex >= startHourIndex &&
-                                hourIndex <= endHourIndex)
+                                hourIndex <= endHourIndex &&
+                                preferedDays[dayIndex])
                             ? Color(getColor(colorLabels[cell]!))
                                 .withOpacity(0.8)
                             : const Color.fromARGB(180, 70, 73, 74),
@@ -262,7 +267,8 @@ class _CalendarState extends State<Calendar> {
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
                     color: (hourIndex >= startHourIndex &&
-                            hourIndex <= endHourIndex)
+                            hourIndex <= endHourIndex &&
+                            preferedDays[dayIndex])
                         ? Color(getColor(colorLabels[cell]!))
                         : const Color.fromARGB(208, 91, 94, 95),
                     border: Border.all(color: Colors.grey[500]!, width: 1),
