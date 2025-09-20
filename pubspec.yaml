@@ -1,9 +1,27 @@
 name: schedule_selector
-description: A Flutter package for selecting schedules with filters and user preferences.
-version: 1.0.0 # Update version as needed
-homepage: https://github.com/TICsTutoriaFI/schedule_selector # Replace with your repository URL
-repository: https://github.com/TICsTutoriaFI/schedule_selector # Replace with your repository URL
-issue_tracker: https://github.com/TICsTutoriaFI/schedule_selector/issues # Replace with your issue tracker URL
+description: A comprehensive Flutter package for creating intelligent academic schedule selectors with advanced filtering, conflict detection, and user preference management. Perfect for educational institutions and students needing optimal schedule planning.
+version: 1.0.0
+homepage: https://github.com/TICsTutoriaFI/schedule_selector
+repository: https://github.com/TICsTutoriaFI/schedule_selector
+issue_tracker: https://github.com/TICsTutoriaFI/schedule_selector/issues
+documentation: https://github.com/TICsTutoriaFI/schedule_selector/blob/main/doc/API.md
+
+topics:
+  - schedule
+  - calendar
+  - education
+  - academic
+  - timetable
+  - algorithm
+  - optimization
+
+screenshots:
+  - description: 'Filters interface for setting preferences'
+    path: flutter_01.png
+  - description: 'Interactive calendar view with schedule display'  
+    path: flutter_02.png
+  - description: 'Schedule management and favorites system'
+    path: flutter_03.png
 
 environment:
   sdk: ">=2.17.0 <3.0.0" # Ensure compatibility with the Dart SDK
@@ -13,6 +31,9 @@ dependencies:
   flutter:
     sdk: flutter
   intl: ^0.19.0
+  pdf: ^3.10.8
+  path_provider: ^2.1.2
+  open_file: ^3.3.2
 
 dev_dependencies:
   flutter_test:

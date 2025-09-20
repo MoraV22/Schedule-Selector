@@ -1,6 +1,35 @@
 import 'package:intl/intl.dart';
 import 'dart:math';
 
+/// Utility functions for schedule processing, validation, and time management.
+///
+/// This module provides essential utility functions used throughout the
+/// schedule selector system for:
+/// - Time conflict detection
+/// - Subject validation
+/// - Schedule constraint checking
+/// - Time format conversions
+/// - Calendar calculations
+
+/// Checks if two subjects are the same subject (same name).
+///
+/// This function compares the subject names (index 1) of two subject entries
+/// to determine if they represent the same course offered by different teachers
+/// or at different times.
+///
+/// ## Parameters
+/// - `subject1`: First subject to compare [semester, name, teacher, ...]
+/// - `subject2`: Second subject to compare [semester, name, teacher, ...]
+///
+/// ## Returns
+/// `true` if both subjects have the same name, `false` otherwise.
+///
+/// ## Example
+/// ```dart
+/// var math1 = [1, "Mathematics", "Prof. Smith", 2, "9:00", "11:00"];
+/// var math2 = [1, "Mathematics", "Prof. Johnson", 4, "14:00", "16:00"];
+/// print(sameSubjectCheck(math1, math2)); // true
+/// ```
 bool sameSubjectCheck(List<dynamic> subject1, List<dynamic> subject2) {
   return subject1[1] == subject2[1];
 }
@@ -32,44 +61,104 @@ bool timeOverlap(
   return (start1.isBefore(end2) && end1.isAfter(start2));
 }
 
+void main() {}
+
+/// Checks if two subjects have overlapping schedules on any shared days.
+///
+/// This function performs comprehensive conflict detection by:
+/// 1. Identifying days when both subjects are scheduled
+/// 2. Checking for time overlaps on those shared days
+/// 3. Accounting for subjects with multiple weekly sessions
+///
+/// ## Parameters
+/// - `subject1`: First subject with schedule [semester, name, teacher, day1, start1, end1, ...]
+/// - `subject2`: Second subject with schedule [semester, name, teacher, day1, start1, end1, ...]
+///
+/// ## Returns
+/// `true` if subjects overlap on any day, `false` otherwise.
+///
+/// ## Schedule Format
+/// Each subject can have multiple time slots at indices [3,6,9] for days
+/// and [4,5], [7,8], [10,11] for start/end times respectively.
+///
+/// ## Example
+/// ```dart
+/// var prog1 = [1, "Programming", "Smith", 2, "9:00", "11:00", 4, "9:00", "11:00"];
+/// var math1 = [1, "Mathematics", "Johnson", 2, "10:00", "12:00"];
+/// print(overlappingCheck(prog1, math1)); // true (overlaps on day 2)
+/// ```
 bool overlappingCheck(List subject1, List subject2) {
   // Initialize a list for matched days
   List<int> indexfOfDays = [3, 6, 9];
   DateFormat format = DateFormat('HH:mm');
-  DateTime start1;
-  DateTime end1;
-  DateTime start2;
-  DateTime end2;
-  for (int day in indexfOfDays) {
-    //known that the day var is the index, is taken as a dynamic pointer
-    if (subject1.length > day + 1 && subject2.length > day + 1) {
-      //check length of the list
-      if (subject1[day] != subject2[day]) {
-        //check if the days match
-        continue;
+
+  Map<int, int> coincidences = {};
+  for (int d1 in indexfOfDays) {
+    for (int d2 in indexfOfDays) {
+      if (subject1.length >= d1 + 1 && subject2.length >= d2 + 1) {
+        if (subject1[d1] == subject2[d2]) {
+          coincidences[d1] = d2;
+        }
       }
-      //if it does, then we can check the time
-      start1 = format.parse(subject1[day + 1]);
-      end1 = format.parse(subject1[day + 2]);
-      start2 = format.parse(subject2[day + 1]);
-      end2 = format.parse(subject2[day + 2]);
-      if (timeOverlap(start1, end1, start2, end2)) {
-        return true;
-      }
+    }
+  }
+
+  for (var coincidence in coincidences.entries) {
+    //if it does, then we can check the time
+    DateTime start1 = format.parse(subject1[coincidence.key + 1]);
+    DateTime end1 = format.parse(subject1[coincidence.key + 2]);
+    DateTime start2 = format.parse(subject2[coincidence.value + 1]);
+    DateTime end2 = format.parse(subject2[coincidence.value + 2]);
+    if (timeOverlap(start1, end1, start2, end2)) {
+      return true;
     }
   }
   return false;
 }
 
+/// Validates if a subject belongs to allowed semesters.
+///
+/// This function checks whether a subject's semester is within the list of
+/// semesters that the student can take based on their entry period and
+/// academic progress.
+///
+/// ## Parameters
+/// - `semesters`: List of allowed semester numbers (e.g., [1, 2, 3, 4])
+/// - `subject`: Subject array where index 0 contains the semester number
+///
+/// ## Returns
+/// `true` if the subject's semester is in the allowed list, `false` otherwise.
+///
+/// ## Example
+/// ```dart
+/// var allowedSemesters = [1, 2, 3];
+/// var subject = [2, "Mathematics", "Prof. Smith", 2, "9:00", "11:00"];
+/// print(semesterCheck(allowedSemesters, subject)); // true
+/// ```
 bool semesterCheck(List<int> semesters, List subject) {
   // Check if the subject's semester is in the list of semesters
-
   if (semesters.contains(subject[0])) {
     return true;
   }
   return false;
 }
 
+/// Formats time strings to ensure consistent HH:mm format.
+///
+/// Converts time strings that may have single-digit minutes to double-digit
+/// format for consistent parsing and display.
+///
+/// ## Parameters
+/// - `time`: Time string that may be in H:m or HH:mm format
+///
+/// ## Returns
+/// Properly formatted time string in HH:mm format.
+///
+/// ## Example
+/// ```dart
+/// print(stringDateTimeFormat("9:5")); // "9:50"
+/// print(stringDateTimeFormat("14:30")); // "14:30"
+/// ```
 String stringDateTimeFormat(String time) {
   // Check if the time string ends with ":0" and add a "0" if necessary
   if (RegExp(r"^\d{1,2}:\d{1}$").hasMatch(time)) {
@@ -78,6 +167,22 @@ String stringDateTimeFormat(String time) {
   return time;
 }
 
+/// Converts a decimal time value to HH:mm string format.
+///
+/// Transforms decimal hour representations (e.g., 9.5 for 9:30) into
+/// standard time format strings used throughout the application.
+///
+/// ## Parameters
+/// - `time`: Decimal time where .0 = :00 and .5 = :30
+///
+/// ## Returns
+/// Time string in HH:mm format.
+///
+/// ## Example
+/// ```dart
+/// print(fromDoubleToStringTime(9.0)); // "9:00"
+/// print(fromDoubleToStringTime(14.5)); // "14:30"
+/// ```
 String fromDoubleToStringTime(double time) {
   // Check if the time is a whole number
   if (time % 1 == 0) {

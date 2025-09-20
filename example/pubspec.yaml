@@ -1,7 +1,7 @@
 name: example
 description: "A new Flutter project."
 
-publish_to: 'none'
+publish_to: "none"
 version: 1.0.0+1
 
 environment:
@@ -10,9 +10,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  http: ^1.4.0
+  pdf: ^3.10.8
+  path_provider: ^2.1.2
+  open_file: ^3.3.2
   schedule_selector:
     path: ../ # Path to the local package directory
-
 
   cupertino_icons: ^1.0.8
 
@@ -23,4 +26,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  

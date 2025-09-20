@@ -2,6 +2,35 @@
 import 'utils.dart';
 import 'weights.dart';
 
+/// Schedule selection algorithms and conflict detection utilities.
+///
+/// This module provides the core algorithms for intelligent subject selection,
+/// including weighted random selection, conflict validation, and constraint
+/// checking for academic schedule generation.
+
+/// Diagnostic function to check and report schedule conflicts.
+///
+/// Analyzes a complete schedule to identify and report:
+/// - Duplicate subjects (same subject with different teachers)
+/// - Time conflicts (overlapping schedules)
+///
+/// This function is primarily used for debugging and validation during
+/// development and testing phases.
+///
+/// ## Parameters
+/// - `schedule`: List of selected subjects to analyze
+///
+/// ## Output
+/// Prints conflict reports to console for debugging purposes.
+///
+/// ## Example
+/// ```dart
+/// var schedule = [
+///   [1, "Math", "Prof. A", 2, "9:00", "11:00"],
+///   [1, "Math", "Prof. B", 2, "10:00", "12:00"]
+/// ];
+/// checkMethods(schedule); // Prints overlap and duplicate warnings
+/// ```
 void checkMethods(List<List<dynamic>> schedule) {
   for (var subject1 in schedule) {
     for (var subject2 in schedule) {
@@ -25,42 +54,45 @@ void checkMethods(List<List<dynamic>> schedule) {
   }
 }
 
-  List<List<dynamic>> preSelectedWeightedRandomSelection(
-  List<List<dynamic>> schedule,
-  int size,
+List<List<dynamic>> weightedRandomSelection(
+  List<List<dynamic>> careerSchedule,
+  int numSelectedSubjects,
   List<int> weights,
-  List<dynamic> preSelected,
+  List<dynamic> subjectsSelected,
   List<int> semesters,
-)  {
-  List<List<dynamic>> selectedClasses = [];
+  List<dynamic> subjectsBanned,
+) {
+  List<List<dynamic>> classes = [];
   // Using a Set for faster "contains" checks.
-  Set<dynamic> bannedSubjects = {};
+  Set<dynamic> bannsContainer = {};
   const int maxAttempts = 1000; // Limit to prevent infinite loops.
 
   // Process preselected classes first.
-  for (var pre in preSelected) {
+  for (var subject in subjectsSelected) {
     int attempts = 0;
     bool found = false;
     // Loop until we find a valid candidate for the preselected subject.
     while (!found && attempts < maxAttempts) {
       attempts++;
-      int index = maxWeightSubject(weights, schedule, pre[1]);
-      var candidate = schedule[index];
+      int index = maxWeightSubject(weights, careerSchedule, subject[1]);
+      List<dynamic> candidate = careerSchedule[index];
       // Check if candidate is valid and not already banned or is not selectable
-      if (checkSubject(selectedClasses, candidate,semesters) && !bannedSubjects.contains(candidate)) {
-        selectedClasses.add(candidate);
-        bannedSubjects.add(candidate);
+      if (checkSubject(classes, candidate, semesters) &&
+          !bannsContainer.contains(candidate)) {
+        classes.add(candidate);
+        bannsContainer.add(candidate);
         found = true;
         weights[index] = -1;
         // Mark this every candidate as checked
       } else {
-        bannedSubjects.add(candidate);
+        bannsContainer.add(candidate);
         weights[index] = -1;
       }
     }
     // If no valid candidate was found, consider how to handle it:
     if (!found) {
-      print("Warning: Unable to select a valid preselected subject for ${pre[1]} after many attempts.");
+      print(
+          "Warning: Unable to select a valid preselected subject for ${subject[1]} after many attempts.");
       // Optionally, you can decide to break out or continue.
       //
       //
@@ -69,18 +101,37 @@ void checkMethods(List<List<dynamic>> schedule) {
 
   // Reset attempts for the random selection loop.
   int attempts = 0;
-  while (selectedClasses.length < size && attempts < maxAttempts) {
+  while (classes.length < numSelectedSubjects && attempts < maxAttempts) {
     attempts++;
     int index = randomWeightedSelection(weights);
 
     if (index == -1) {
-      return selectedClasses; // No more valid candidates available.
+      return classes; // No more valid candidates available.
     }
-    var candidate = schedule[index];
-    if (checkSubject(selectedClasses, candidate,semesters) && !bannedSubjects.contains(candidate)) {
-      selectedClasses.add(candidate);
+    var subject = careerSchedule[index];
+
+    if (checkIfBanned(subjectsBanned, subject)) {
+      weights[index] = -1; // Mark as checked
+      continue; // Skip to the next iteration if banned
     }
-    bannedSubjects.add(candidate);
+
+    bool isBanned = false;
+    for (var bannedSubject in bannsContainer) {
+      if (bannedSubject[1] == subject[1]) {
+        isBanned = true;
+        break;
+      }
+    }
+    if (isBanned) {
+      weights[index] = -1; // Mark as checked
+      continue; // Skip to the next iteration if banned
+    }
+
+    if (checkSubject(classes, subject, semesters) &&
+        !bannsContainer.contains(subject)) {
+      classes.add(subject);
+    }
+    bannsContainer.add(subject);
     weights[index] = -1;
   }
 
@@ -88,11 +139,12 @@ void checkMethods(List<List<dynamic>> schedule) {
   // you could either return what you've got or throw an error.
   //
   //
-  if (selectedClasses.length < size) {
-    print("Warning: Could only select ${selectedClasses.length} classes out of $size.");
+  if (classes.length < numSelectedSubjects) {
+    print(
+        "Warning: Could only select ${classes.length} classes out of $numSelectedSubjects.");
   }
 
-  return selectedClasses;
+  return classes;
 }
 
 List<List<dynamic>> tabuSelector(

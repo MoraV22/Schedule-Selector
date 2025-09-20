@@ -1,13 +1,21 @@
-# Schedule_Selector Package
+# Schedule Selector Package
 
-The `Schedule_Selector` package provides a customizable and interactive calendar view for scheduling and managing events. It is designed with Flutter and supports low-to-mid level widgets for flexibility and ease of use.
+A comprehensive Flutter package for creating intelligent academic schedule selectors with advanced filtering, conflict detection, and user preference management.
 
-## Features
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://pub.dev/packages/schedule_selector)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Flutter](https://img.shields.io/badge/flutter-%E2%89%A53.24.3-blue.svg)](https://flutter.dev)
 
-- Interactive calendar view with customizable time slots and days.
-- Save and manage favorite schedules.
-- Navigate between saved schedules.
-- Refresh events dynamically.
+## 🌟 Features
+
+### Core Features
+
+- **Smart Schedule Generation**: Automatically generates optimal schedules based on user preferences and constraints
+- **Interactive Calendar View**: Visual calendar display with time slots and schedule management
+- **Advanced Filtering**: Filter by time preferences, semester, subjects, and teachers
+- **Conflict Detection**: Automatic detection and prevention of schedule conflicts
+- **Favorites Management**: Save and navigate between favorite schedules
+- **Weighted Selection**: Intelligent subject selection based on user preferences
 - Easy integration with navigation and callbacks.
 
 ## Getting Started
