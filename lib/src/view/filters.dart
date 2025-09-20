@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:schedule_selector/src/procedure/parse.dart';
 import 'package:schedule_selector/src/procedure/utils.dart';
-import 'package:schedule_selector/src/view/components/filtersComponent.dart';
+import 'package:schedule_selector/src/view/components/filters_component.dart';
 
 /// A comprehensive view for setting up schedule preferences and constraints.
 ///
@@ -142,10 +142,11 @@ class _FiltersViewState extends State<FiltersView> {
           margin: EdgeInsets.all(16),
         ),
       );
+      goCalendar();
     }
   }
 
-  void _onCalendarPressed() {
+  void goCalendar() {
     if (filtersSubmitted) {
       if (widget.onNavigateCalendar != null) {
         widget.onNavigateCalendar!();
@@ -176,10 +177,10 @@ class _FiltersViewState extends State<FiltersView> {
         height: kToolbarHeight,
         color: Colors.blueAccent,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
+        child: const Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Filtros',
               style: TextStyle(
                 color: Colors.black,
@@ -187,10 +188,6 @@ class _FiltersViewState extends State<FiltersView> {
                 fontWeight: FontWeight.bold,
                 decoration: TextDecoration.none, // Remove underline
               ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.calendar_today, color: Colors.white),
-              onPressed: _onCalendarPressed,
             ),
           ],
         ),

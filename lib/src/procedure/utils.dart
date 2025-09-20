@@ -453,3 +453,98 @@ bool isStartOfSubjectBlock(
 
   return false; // This is a single-hour subject
 }
+
+bool classesCheck(List<List<dynamic>> classes, List<int> semesters,
+    List<dynamic> subjectsSelected, List<dynamic> subjectsBanned) {
+  // 1. Check semesters
+  for (var classItem in classes) {
+    if (!semesterCheck(semesters, classItem)) {
+      return false;
+    }
+  }
+
+  // 2. Check that all selected and deselected subjects are present
+  final selectedNames = subjectsSelected.map((s) => s[1]).toSet();
+  final bannedNames = subjectsBanned.map((s) => s[1]).toSet();
+  final classNames = classes.map((c) => c[1]).toSet();
+  if (classNames.containsAll(selectedNames) ||
+      classNames.intersection(bannedNames).isNotEmpty) {
+    return false;
+  }
+
+  // 3. Check for overlaps and duplicate subjects (compare each pair once)
+  for (int i = 0; i < classes.length; i++) {
+    for (int j = i + 1; j < classes.length; j++) {
+      if (sameSubjectCheck(classes[i], classes[j]) ||
+          overlappingCheck(classes[i], classes[j])) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+List<bool> firtsNeighbor(
+    List<List<dynamic>> careerSchedule,
+    int numSelectedSubjects,
+    List<int> semesters,
+    List<dynamic> subjectsSelected,
+    List<dynamic> subjectsBanned) {
+  List<bool> classesSelection = List.filled(careerSchedule.length, false);
+  Random rand = Random();
+  do {
+    for (int i = 0; i < numSelectedSubjects; i++) {
+      int index = rand.nextInt(careerSchedule.length);
+      if (classesSelection[index]) {
+        i--; // If already selected, retry
+        continue;
+      }
+      classesSelection[index] = true; // Mark this subject as selected
+    }
+  } while (!classesCheck(fromArrayToList(classesSelection, careerSchedule),
+      semesters, subjectsSelected, subjectsBanned));
+  return classesSelection;
+}
+
+List<List<dynamic>> fromArrayToList(
+    List<bool> classesSelection, List<List<dynamic>> careerSchedule) {
+  List<List<dynamic>> classes = [];
+  for (int i = 0; i < classesSelection.length; i++) {
+    if (classesSelection[i]) {
+      classes.add(careerSchedule[i]);
+    }
+  }
+  return classes;
+}
+
+int fitness(List<List<dynamic>> classes, List<int> weights,
+    List<List<dynamic>> careerSchedule) {
+  int score = 0;
+  for (var classItem in classes) {
+    // Calculate the score based on the weights of the selected subjects
+    int index = careerSchedule.indexOf(classItem);
+    score += weights[index];
+    // You can add more complex scoring logic here based on classItem properties
+  }
+  return score;
+}
+
+List<List<dynamic>> fillSubjectsSelected(
+    List<dynamic> subjectsSelected,
+    List<List<dynamic>> careerSchedule,
+    List<int> weights,
+    List<int> semesters) {
+  List<List<dynamic>> subjectsSelectedArray = [];
+  for (int i = 0; i < subjectsSelected.length; i++) {
+    var subject = subjectsSelected[i];
+    int index = maxWeightSubject(weights, careerSchedule, subject[1]);
+    if (checkSubject(subjectsSelectedArray, careerSchedule[index], semesters)) {
+      subjectsSelectedArray.add(careerSchedule[index]);
+    } else {
+      i--;
+    }
+    weights[index] = -1; // Mark as checked
+  }
+  return subjectsSelectedArray;
+}
