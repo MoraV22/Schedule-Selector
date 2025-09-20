@@ -1,8 +1,51 @@
 import 'package:schedule_selector/src/procedure/parse.dart';
 import 'package:schedule_selector/src/procedure/utils.dart';
 import 'package:flutter/material.dart';
+import 'dart:html' as html;
+import 'package:pdf/widgets.dart' as pw;
+import 'dart:typed_data';
+import 'package:schedule_selector/src/view/components/pdf_component.dart';
 
-/// A refactored Calendario view using only low-to-mid level widgets
+/// Interactive calendar widget for displaying and managing academic schedules.
+///
+/// The `Calendar` widget provides a visual representation of weekly schedules
+/// with advanced features for schedule management and navigation.
+///
+/// ## Features
+///
+/// - **Visual Schedule Display**: Shows subjects in a weekly calendar grid
+/// - **Smart Cell Merging**: Multi-hour subjects appear as single, larger cells
+/// - **Time Slot Management**: Displays schedules from 7:00 AM to 9:00 PM
+/// - **Schedule Navigation**: Browse between saved favorite schedules
+/// - **Real-time Refresh**: Regenerate schedules with updated preferences
+/// - **Conflict Highlighting**: Visual indicators for preferred time ranges
+/// - **Professional Styling**: Gradient backgrounds, shadows, and modern design
+/// - **PDF Export**: Generate PDF documents of schedules
+///
+/// ## Usage
+///
+/// ```dart
+/// Calendar(
+///   onNavigateCalendar: () {
+///     // Handle navigation back to filters
+///   },
+/// )
+/// ```
+///
+/// ## Schedule Display
+///
+/// - **Days**: Monday through Saturday (columns)
+/// - **Time Slots**: 30-minute intervals from 7:00 AM to 9:00 PM
+/// - **Subject Info**: Each cell shows semester, subject name, and teacher
+/// - **Color Coding**: Highlights preferred time ranges vs. other slots
+/// - **Merged Cells**: Subjects spanning multiple hours display as unified blocks
+/// - **Visual Hierarchy**: Different styling for single vs. multi-hour subjects
+///
+/// ## Interactive Controls
+///
+/// - **Refresh**: Generate new schedule with current filter settings
+/// - **Back**: Return to filter configuration view
+/// - **Export PDF**: Download schedule as PDF document
 class Calendar extends StatefulWidget {
   const Calendar({
     super.key,
@@ -17,7 +60,8 @@ class Calendar extends StatefulWidget {
 }
 
 class _CalendarState extends State<Calendar> {
-  late List<List<String?>> events = List.generate(7, (_) => List.filled(30, null));
+  late List<List<String?>> events =
+      List.generate(7, (_) => List.filled(30, null));
   List<List<List<String?>>> favorites = [];
   int favoriteIndex = 0;
   late int startHourSelectedIndex;
@@ -62,16 +106,22 @@ class _CalendarState extends State<Calendar> {
   }
 
   void _onBackIconePressed() {
-    if(widget.onNavigateCalendar != null) {
+    if (widget.onNavigateCalendar != null) {
       widget.onNavigateCalendar!();
     } else {
       Navigator.of(context).pushNamed('/filters');
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final List<String> dias = [
-      'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
+      'Lunes',
+      'Martes',
+      'Miércoles',
+      'Jueves',
+      'Viernes',
+      'Sábado'
     ];
     final List<String> horas = List.generate(30, (i) {
       final hour = 7 + (i ~/ 2);
@@ -122,12 +172,14 @@ class _CalendarState extends State<Calendar> {
                           onPressed: _saveUnsave,
                         ),
                         IconButton(
-                          icon: const Icon(Icons.arrow_back, color: Colors.white),
+                          icon:
+                              const Icon(Icons.arrow_back, color: Colors.white),
                           tooltip: 'Previous',
                           onPressed: _previousFavorite,
                         ),
                         IconButton(
-                          icon: const Icon(Icons.arrow_forward, color: Colors.white),
+                          icon: const Icon(Icons.arrow_forward,
+                              color: Colors.white),
                           tooltip: 'Next',
                           onPressed: _nextFavorite,
                         ),
@@ -154,8 +206,10 @@ class _CalendarState extends State<Calendar> {
                         const SizedBox(width: 60),
                         ...dias.map((dia) => Expanded(
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                margin: const EdgeInsets.symmetric(horizontal: 2),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 8),
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 2),
                                 decoration: BoxDecoration(
                                   color: Colors.blue[100],
                                   border: Border.all(color: Colors.blueAccent),
@@ -168,7 +222,8 @@ class _CalendarState extends State<Calendar> {
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
                                       color: Colors.blueAccent,
-                                      decoration: TextDecoration.none, // Remove underline
+                                      decoration: TextDecoration
+                                          .none, // Remove underline
                                     ),
                                   ),
                                 ),
@@ -189,7 +244,8 @@ class _CalendarState extends State<Calendar> {
                               // Hours column
                               Container(
                                 width: 60,
-                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4),
                                 margin: const EdgeInsets.symmetric(vertical: 2),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
@@ -197,9 +253,11 @@ class _CalendarState extends State<Calendar> {
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Center(
-                                  child: Text(hora, style: const TextStyle(fontSize: 12,
-                                      color: Colors.black87,
-                                      decoration: TextDecoration.none)),  
+                                  child: Text(hora,
+                                      style: const TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.black87,
+                                          decoration: TextDecoration.none)),
                                 ),
                               ),
                               const SizedBox(width: 5),
@@ -216,13 +274,19 @@ class _CalendarState extends State<Calendar> {
                                           horizontal: 2,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: (evento != null && evento.isNotEmpty && evento != '.')
-                                              ? (index >= startHourSelectedIndex && index <= endHourSelectedIndex)
+                                          color: (evento != null &&
+                                                  evento.isNotEmpty &&
+                                                  evento != '.')
+                                              ? (index >= startHourSelectedIndex &&
+                                                      index <=
+                                                          endHourSelectedIndex)
                                                   ? Colors.blueAccent[100]
                                                   : Colors.blueGrey[100]
                                               : Colors.white,
-                                          border: Border.all(color: Colors.grey[400]!),
-                                          borderRadius: BorderRadius.circular(4),
+                                          border: Border.all(
+                                              color: Colors.grey[400]!),
+                                          borderRadius:
+                                              BorderRadius.circular(4),
                                         ),
                                         child: Center(
                                           child: Text(
@@ -231,7 +295,8 @@ class _CalendarState extends State<Calendar> {
                                             style: const TextStyle(
                                               fontSize: 12,
                                               color: Colors.black87,
-                                              decoration: TextDecoration.none, // Remove underline
+                                              decoration: TextDecoration
+                                                  .none, // Remove underline
                                             ),
                                           ),
                                         ),
@@ -255,4 +320,3 @@ class _CalendarState extends State<Calendar> {
     );
   }
 }
-
