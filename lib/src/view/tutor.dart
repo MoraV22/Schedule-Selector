@@ -4,10 +4,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:schedule_selector/src/procedure/utils.dart';
 
 class TutorView extends StatefulWidget {
-  const TutorView({super.key, this.onNavigateCalendar});
+  const TutorView({super.key, this.onNavigateFilters});
 
   /// Optional callback for navigation back to filters view
-  final VoidCallback? onNavigateCalendar;
+  final VoidCallback? onNavigateFilters;
 
   @override
   State<TutorView> createState() => _TutorViewState();
@@ -18,8 +18,8 @@ class _TutorViewState extends State<TutorView> {
   bool isLoading = false;
 
   void onBackArrowPressed() {
-    if (widget.onNavigateCalendar != null) {
-      widget.onNavigateCalendar!();
+    if (widget.onNavigateFilters != null) {
+      widget.onNavigateFilters!();
     } else {
       Navigator.of(context).pushNamed('/filters');
     }

@@ -41,6 +41,7 @@ class FiltersView extends StatefulWidget {
     super.key,
     required this.careerSchedule,
     this.onNavigateCalendar,
+    this.onNavigateTotorInterface,
   });
 
   /// List of academic subjects with their schedule information.
@@ -50,6 +51,9 @@ class FiltersView extends StatefulWidget {
 
   /// Optional callback when the calendar icon is pressed
   final VoidCallback? onNavigateCalendar;
+
+  /// Optional callback when the back icon is pressed
+  final VoidCallback? onNavigateTotorInterface;
 
   @override
   State<FiltersView> createState() => _FiltersViewState();
@@ -157,8 +161,8 @@ class _FiltersViewState extends State<FiltersView> {
   }
 
   void goTutorInterface() {
-    if (widget.onNavigateCalendar != null) {
-      widget.onNavigateCalendar!();
+    if (widget.onNavigateTotorInterface != null) {
+      widget.onNavigateTotorInterface!();
     } else {
       Navigator.of(context).pushNamed('/tutor');
     }

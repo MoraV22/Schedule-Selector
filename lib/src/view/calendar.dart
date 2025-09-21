@@ -47,10 +47,10 @@ import 'package:schedule_selector/src/view/components/pdf_Component.dart';
 /// - **Back**: Return to filter configuration view
 /// - **Export PDF**: Download schedule as PDF document
 class Calendar extends StatefulWidget {
-  const Calendar({super.key, this.onNavigateCalendar});
+  const Calendar({super.key, this.onNavigateFilters});
 
   /// Optional callback for navigation back to filters view
-  final VoidCallback? onNavigateCalendar;
+  final VoidCallback? onNavigateFilters;
 
   @override
   _CalendarState createState() => _CalendarState();
@@ -88,8 +88,8 @@ class _CalendarState extends State<Calendar> {
   }
 
   void _onBackIconePressed() {
-    if (widget.onNavigateCalendar != null) {
-      widget.onNavigateCalendar!();
+    if (widget.onNavigateFilters != null) {
+      widget.onNavigateFilters!();
     } else {
       Navigator.of(context).pushNamed('/filters');
     }
@@ -98,8 +98,8 @@ class _CalendarState extends State<Calendar> {
   void _checkFilters() {
     if (!filtersSubmitted!) {
       // If filters are not submitted, navigate to filters page
-      if (widget.onNavigateCalendar != null) {
-        widget.onNavigateCalendar!();
+      if (widget.onNavigateFilters != null) {
+        widget.onNavigateFilters!();
       } else {
         Navigator.of(context).pushNamed('/filters');
       }
