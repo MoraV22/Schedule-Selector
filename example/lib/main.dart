@@ -985,6 +985,7 @@ class MyApp extends StatelessWidget {
       routes: {
         "/filters": (context) => const FiltersView(careerSchedule: dataExample),
         "/calendar": (context) => Calendar(),
+        "/tutor": (context) => TutorView()
       },
       initialRoute: "/filters",
     );

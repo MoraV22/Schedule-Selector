@@ -78,6 +78,7 @@ library schedule_selector;
 export 'src/view/calendar.dart';
 export 'src/view/filters.dart';
 export 'src/procedure/utils.dart';
+export 'src/view/tutor.dart';
 
 
 // instant change from confirm buttom to calendar view

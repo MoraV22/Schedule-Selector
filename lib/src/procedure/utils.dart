@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 import 'dart:math';
+import 'package:excel/excel.dart';
+import 'dart:typed_data';
 
 /// Utility functions for schedule processing, validation, and time management.
 ///
@@ -547,4 +549,21 @@ List<List<dynamic>> fillSubjectsSelected(
     weights[index] = -1; // Mark as checked
   }
   return subjectsSelectedArray;
+}
+
+Map<List<String>, int> readExcel(Uint8List bytes) {
+  var excel = Excel.decodeBytes(bytes);
+  Map<List<String>, int> studentActivities = {};
+  // Get the first sheet (by name)
+  var sheet = excel.tables[excel.tables.keys.first];
+  if (sheet == null) return {};
+  List<String> studentData = [];
+  for (var row in sheet.rows.skip(1)) {
+    studentData = [
+      row[0]?.value.toString() ?? '',
+      row[1]?.value.toString() ?? ''
+    ];
+    studentActivities[studentData] = row[13]!.value ?? 0;
+  }
+  return studentActivities;
 }

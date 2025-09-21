@@ -34,6 +34,8 @@ dependencies:
   pdf: ^3.10.8
   path_provider: ^2.1.2
   open_file: ^3.3.2
+  file_picker: ^10.3.3
+  excel: ^2.0.1
 
 dev_dependencies:
   flutter_test:

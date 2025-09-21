@@ -153,18 +153,14 @@ class _FiltersViewState extends State<FiltersView> {
       } else {
         Navigator.of(context).pushNamed('/calendar');
       }
+    }
+  }
+
+  void goTutorInterface() {
+    if (widget.onNavigateCalendar != null) {
+      widget.onNavigateCalendar!();
     } else {
-      final messenger = ScaffoldMessenger.of(context);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Por favor, confirma tus filtros antes de continuar'),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: Colors.redAccent,
-            margin: EdgeInsets.all(16),
-          ),
-        );
+      Navigator.of(context).pushNamed('/tutor');
     }
   }
 
@@ -177,18 +173,24 @@ class _FiltersViewState extends State<FiltersView> {
         height: kToolbarHeight,
         color: Colors.blueAccent,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Filtros',
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                decoration: TextDecoration.none, // Remove underline
+            IconButton(
+                onPressed: goTutorInterface,
+                icon: const Icon(Icons.arrow_back)),
+            const Center(
+              widthFactor: 18,
+              child: Text(
+                'Filtros',
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  decoration: TextDecoration.none, // Remove underline
+                ),
               ),
-            ),
+            )
           ],
         ),
       ),
