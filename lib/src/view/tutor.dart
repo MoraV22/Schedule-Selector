@@ -108,20 +108,29 @@ class _TutorViewState extends State<TutorView> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            IconButton(
-                onPressed: onBackArrowPressed,
-                icon: const Icon(Icons.arrow_back, color: Colors.white)),
-            const Text(
-              'Tutoría',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                decoration: TextDecoration.none,
-              ),
-            ),
+            const Padding(
+                padding: EdgeInsets.only(left: 470.0),
+                child: Text(
+                  'Tutoría',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    decoration: TextDecoration.none,
+                  ),
+                )),
+
             // Placeholder for alignment
             const SizedBox(width: 48),
+            Expanded(
+                child: SizedBox(
+                    height: kToolbarHeight,
+                    child: Align(
+                        alignment: Alignment.centerRight,
+                        child: IconButton(
+                            onPressed: onBackArrowPressed,
+                            icon: const Icon(Icons.arrow_forward,
+                                color: Colors.white)))))
           ],
         ),
       ),
@@ -188,7 +197,7 @@ class _TutorViewState extends State<TutorView> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white.withOpacity(0.95),
+                                color: Colors.white.withAlpha(242),
                               ),
                             ),
                           ],
@@ -224,93 +233,40 @@ class _TutorViewState extends State<TutorView> {
                 ),
               // Results display
               if (!isLoading && dataStudents.isNotEmpty)
-                Expanded(
-                  child: Card(
-                    elevation: 6,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 16.0),
-                            child: Text(
-                              'Datos cargados',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.blueAccent,
-                              ),
+                Card(
+                  elevation: 6,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 16.0),
+                          child: Text(
+                            'Datos cargados',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blueAccent,
                             ),
                           ),
-                          Text(
-                            'Se han cargado ${dataStudents.length} estudiantes.',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
+                        ),
+                        Text(
+                          'Se han cargado ${dataStudents.length} estudiantes.',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
                           ),
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.grey.shade100,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: Colors.grey.shade300,
-                                  width: 1,
-                                ),
-                              ),
-                              child: ListView.builder(
-                                itemCount: dataStudents.length,
-                                padding: const EdgeInsets.all(8),
-                                itemBuilder: (context, index) {
-                                  final entry =
-                                      dataStudents.entries.elementAt(index);
-                                  final student = entry.key;
-                                  final activityCount = entry.value;
-
-                                  return Card(
-                                    margin: const EdgeInsets.only(bottom: 8),
-                                    elevation: 2,
-                                    child: ListTile(
-                                      title: Text(
-                                        '${student[0]}',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      subtitle: Text('${student[1]}'),
-                                      trailing: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 12, vertical: 6),
-                                        decoration: BoxDecoration(
-                                          color: Colors.blueAccent,
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                        ),
-                                        child: Text(
-                                          '$activityCount',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
+
               // Empty state
               if (!isLoading && dataStudents.isEmpty)
                 const Card(

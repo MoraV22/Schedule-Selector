@@ -41,7 +41,7 @@ class FiltersView extends StatefulWidget {
     super.key,
     required this.careerSchedule,
     this.onNavigateCalendar,
-    this.onNavigateTotorInterface,
+    this.onNavigateTutorInterface,
   });
 
   /// List of academic subjects with their schedule information.
@@ -53,7 +53,7 @@ class FiltersView extends StatefulWidget {
   final VoidCallback? onNavigateCalendar;
 
   /// Optional callback when the back icon is pressed
-  final VoidCallback? onNavigateTotorInterface;
+  final VoidCallback? onNavigateTutorInterface;
 
   @override
   State<FiltersView> createState() => _FiltersViewState();
@@ -161,8 +161,8 @@ class _FiltersViewState extends State<FiltersView> {
   }
 
   void goTutorInterface() {
-    if (widget.onNavigateTotorInterface != null) {
-      widget.onNavigateTotorInterface!();
+    if (widget.onNavigateTutorInterface != null) {
+      widget.onNavigateTutorInterface!();
     } else {
       Navigator.of(context).pushNamed('/tutor');
     }
@@ -184,14 +184,16 @@ class _FiltersViewState extends State<FiltersView> {
                 onPressed: goTutorInterface,
                 icon: const Icon(Icons.arrow_back)),
             const Center(
-              widthFactor: 18,
-              child: Text(
-                'Filtros',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  decoration: TextDecoration.none, // Remove underline
+              child: Padding(
+                padding: EdgeInsets.only(right: 480.0),
+                child: Text(
+                  'Filtros',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    decoration: TextDecoration.none, // Remove underline
+                  ),
                 ),
               ),
             )
@@ -289,7 +291,8 @@ class _FiltersViewState extends State<FiltersView> {
                                 borderRadius: BorderRadius.circular(10),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.04),
+                                    color: Colors.black
+                                        .withAlpha(10), // 0.04 -> 10
                                     blurRadius: 4,
                                     offset: const Offset(0, 2),
                                   ),
@@ -330,7 +333,8 @@ class _FiltersViewState extends State<FiltersView> {
                                                   boxShadow: [
                                                     BoxShadow(
                                                       color: Colors.black
-                                                          .withOpacity(0.03),
+                                                          .withAlpha(
+                                                              8), // 0.03 -> 8
                                                       blurRadius: 2,
                                                       offset:
                                                           const Offset(0, 1),
@@ -399,8 +403,8 @@ class _FiltersViewState extends State<FiltersView> {
                                                                       .all(
                                                                     color: Colors
                                                                         .blueAccent
-                                                                        .withOpacity(
-                                                                            0.15),
+                                                                        .withAlpha(
+                                                                            38), // 0.15 -> 38
                                                                   ),
                                                                 ),
                                                                 child: Padding(
@@ -491,12 +495,12 @@ class _FiltersViewState extends State<FiltersView> {
                                                                           decoration:
                                                                               BoxDecoration(
                                                                             color:
-                                                                                Colors.blueAccent.withOpacity(0.07),
+                                                                                Colors.blueAccent.withAlpha(18), // 0.07 -> 18
                                                                             borderRadius:
                                                                                 BorderRadius.circular(8),
                                                                             border:
                                                                                 Border.all(
-                                                                              color: Colors.blueAccent.withOpacity(0.10),
+                                                                              color: Colors.blueAccent.withAlpha(26), // 0.10 -> 26
                                                                             ),
                                                                           ),
                                                                           child:

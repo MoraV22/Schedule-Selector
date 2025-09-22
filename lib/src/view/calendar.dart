@@ -192,7 +192,7 @@ class _CalendarState extends State<Calendar> {
                     borderRadius: BorderRadius.circular(8),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.15),
+                        color: Colors.black.withAlpha(38), // 0.15 -> 38
                         spreadRadius: 1,
                         blurRadius: 4,
                         offset: const Offset(0, 2),
@@ -209,7 +209,7 @@ class _CalendarState extends State<Calendar> {
                         (hourIndex >= startHourIndex &&
                                 hourIndex <= endHourIndex)
                             ? Color(getColor(colorLabels[cell]!))
-                                .withOpacity(0.8)
+                                .withAlpha(204) // 0.8 -> 204
                             : const Color.fromARGB(180, 70, 73, 74),
                       ],
                     ),
@@ -269,7 +269,7 @@ class _CalendarState extends State<Calendar> {
                     borderRadius: BorderRadius.circular(6),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
+                        color: Colors.black.withAlpha(26), // 0.10 -> 26
                         spreadRadius: 0.5,
                         blurRadius: 2,
                         offset: const Offset(0, 1),
