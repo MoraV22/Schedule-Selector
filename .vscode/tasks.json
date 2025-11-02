@@ -4,11 +4,11 @@
         {
             "label": "Run Flutter Feat",
             "type": "shell",
-            "command": "flutter",
+            "command": "${config:dart.flutterSdkPath}\\bin\\flutter",
             "args": [
                 "run",
                 "-d",
-                "windows",
+                "chrome",
                 "-t",
                 "example/lib/main.dart"
             ],

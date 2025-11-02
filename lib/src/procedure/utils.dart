@@ -567,3 +567,11 @@ Map<List<String>, int> readExcel(Uint8List bytes) {
   }
   return studentActivities;
 }
+
+List<bool> checkSemesters(List<int> semesters) {
+  List<bool> semestersBool = List.filled(10, false);
+  for (int semester in semesters) {
+    semestersBool[semester - 1] = true;
+  }
+  return semestersBool;
+}
