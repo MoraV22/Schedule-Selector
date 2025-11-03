@@ -107,10 +107,17 @@ class _FiltersViewState extends State<FiltersView> {
   }
 
   void setFilters() {
-    if (filtersSubmitted) return;
     final startHour = fromDoubleToStringTime(selectedHoursRange.start);
     final endHour = fromDoubleToStringTime(selectedHoursRange.end);
     filtersSubmitted = true;
+    for (var subjectDetails in widget.careerSchedule) {
+      int semester = subjectDetails[0];
+      if (semestersChecked[semester - 1] == false) {
+        var subject = [subjectDetails[0], subjectDetails[1]];
+        removeListFromList(subjectsSelected, subject);
+        subjectsBanned.add(subject);
+      }
+    }
     final parser = Parse.withParameters(
         startHour,
         endHour,
@@ -126,7 +133,31 @@ class _FiltersViewState extends State<FiltersView> {
 
   void _onConfirm() {
     if (formKey.currentState!.validate()) {
-      if (subjectsSelected.length > numSelectedSubjects) {
+      if (selectedPeriod == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Debes seleccionar un periodo de ingreso',
+            ),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.redAccent,
+            margin: EdgeInsets.all(16),
+          ),
+        );
+        return;
+      } else if (!semestersChecked.any((bool checked) => checked) == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Debes seleccionar al menos un semestre admisible',
+            ),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.redAccent,
+            margin: EdgeInsets.all(16),
+          ),
+        );
+        return;
+      } else if (subjectsSelected.length > numSelectedSubjects) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(

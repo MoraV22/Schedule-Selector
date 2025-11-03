@@ -81,4 +81,12 @@ export 'src/procedure/utils.dart';
 export 'src/view/tutor.dart';
 
 
-// instant change from confirm buttom to calendar view
+// refactor calendar view to separate widgets
+// add a subjects view 
+// refactor how data types are handled across the package 
+// refactor how all the package is structured to modularize and clean code
+//      implement some defined architecture pattern?
+// implement metaheuristics selector
+// implement unit tests
+// improve performance of package
+// update documentation

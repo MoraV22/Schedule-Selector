@@ -61,8 +61,9 @@ List<List<dynamic>> weightedRandomSelection(
   List<dynamic> subjectsSelected,
   List<int> semesters,
   List<dynamic> subjectsBanned,
+  List<List<dynamic>> fixedClasses,
 ) {
-  List<List<dynamic>> classes = [];
+  List<List<dynamic>> classes = fixedClasses;
   // Using a Set for faster "contains" checks.
   Set<dynamic> bannsContainer = {};
   const int maxAttempts = 1000; // Limit to prevent infinite loops.
@@ -1155,14 +1156,8 @@ void main() {
   //print("Classes");
   //var finalClasses = fromArrayToList(classes, careerSchedule);
 
-  var finalClasses = weightedRandomSelection(
-    careerSchedule,
-    8,
-    weights,
-    subjectsSelected,
-    semesters,
-    subjectsBanned,
-  );
+  var finalClasses = weightedRandomSelection(careerSchedule, 8, weights,
+      subjectsSelected, semesters, subjectsBanned, []);
   print("Selected classes:");
   for (var subject in finalClasses) {
     print("${subject[1]} with ${subject[2]}");

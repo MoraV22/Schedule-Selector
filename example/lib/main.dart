@@ -970,11 +970,6 @@ const dataExample = [
   ]
 ];
 
-const d = [
-  [1, "M1", "T1", 1, "9:00", "11:00", 3, "9:00", "11:00"],
-  [2, "M2", "T2", 3, "9:00", "11:00", 5, "9:00", "11:00"]
-];
-
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override

@@ -66,6 +66,57 @@ class _CalendarState extends State<Calendar> {
   late int startHourIndex = 0;
   late int endHourIndex = 0;
   late Map<String, int> colorLabels;
+  List<List<dynamic>> classes = [];
+  // Selection state
+  bool selectionMode = false;
+  final List<List<dynamic>> fixedClasses = [];
+
+  String _extractSubjectName(String cellText) {
+    final lines =
+        cellText.split('\n').where((l) => l.trim().isNotEmpty).toList();
+    // Prefer the 2nd line if present, else fallback to the last non-empty line
+    return (lines.length >= 2 ? lines[0] : lines.last).trim();
+  }
+
+  void _toggleSelectionMode() {
+    setState(() {
+      selectionMode = !selectionMode;
+      if (!selectionMode) fixedClasses.clear();
+    });
+  }
+
+  bool _containsWithKey(String cell) {
+    final String subjectName = _extractSubjectName(cell);
+    return fixedClasses.any(
+      (cls) => cls.length > 1 && (cls[1] as String).trim() == subjectName,
+    );
+  }
+
+  void _toggleBlock(String cellText) {
+    setState(() {
+      final String subjectName = _extractSubjectName(cellText).trim();
+      int idx = -1;
+
+      for (var i = 0; i < classes.length; i++) {
+        final classItem = classes[i];
+        if (classItem.length > 1 &&
+            (classItem[1] as String).trim() == subjectName) {
+          idx = i;
+          break;
+        }
+      }
+
+      if (idx == -1) {
+        debugPrint('Subject not found in classes: "$subjectName"');
+        return;
+      }
+
+      final classToFix = classes[idx];
+      if (!fixedClasses.remove(classToFix)) {
+        fixedClasses.add(classToFix);
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -78,13 +129,25 @@ class _CalendarState extends State<Calendar> {
   }
 
   void _refreshCells() {
-    final parse = Parse();
+    parse = Parse(); // singleton instance
+
+    // Pass a COPY to avoid aliasing/mutation from Parse
+    parse.setFixedClasses(List<List<dynamic>>.from(fixedClasses));
+
+    // Recompute schedule first
+    parse.setCells();
+
+    // Now read everything derived from the recomputation
     startHourIndex = indexOfTime(parse.getStartHour());
     endHourIndex = indexOfTime(parse.getEndHour());
+
     final newCells = parse.getCells();
     colorLabels = getColorLabels(newCells);
-    setState(() => cells = newCells);
-    parse.setCells();
+    classes = parse.getClasses();
+
+    setState(() {
+      cells = newCells;
+    });
   }
 
   void _onBackIconePressed() {
@@ -107,7 +170,6 @@ class _CalendarState extends State<Calendar> {
   }
 
   void _downloadSchedule() async {
-    final classes = parse.getClasses();
     var finalClasses = normalizeClasses(classes);
 
     final pdf = pw.Document();
@@ -149,21 +211,19 @@ class _CalendarState extends State<Calendar> {
         if (cell != null &&
             cell.isNotEmpty &&
             !processedCells.contains(cellKey)) {
-          // Check if this is the start of a subject block
           bool isStartOfBlock =
               isStartOfSubjectBlock(dayIndex, hourIndex, cell, cells);
 
           if (isStartOfBlock) {
-            // Calculate the height of this subject block
             int blockHeight =
                 calculateSubjectBlockHeight(dayIndex, hourIndex, cell, cells);
 
-            // Mark all cells in this block as processed
             for (int i = 0; i < blockHeight; i++) {
               processedCells.add('$dayIndex-${hourIndex + i}-$cell');
             }
 
-            // Calculate position
+            final bool isSelected = _containsWithKey(cell);
+
             final double leftPosition = hoursWidth +
                 (dayIndex *
                     (MediaQuery.of(context).size.width - hoursWidth - 40) /
@@ -172,76 +232,108 @@ class _CalendarState extends State<Calendar> {
             final double width =
                 (MediaQuery.of(context).size.width - hoursWidth - 40) /
                     dias.length;
-            final double height =
-                blockHeight * rowHeight - 4; // Subtract margin
+            final double height = blockHeight * rowHeight - 4;
 
             overlays.add(
               Positioned(
-                left: leftPosition + 2, // Add margin
+                left: leftPosition + 2,
                 top: topPosition + 2,
-                width: width - 4, // Subtract margins
+                width: width - 4,
                 height: height,
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: (hourIndex >= startHourIndex &&
-                            hourIndex <= endHourIndex)
-                        ? Color(getColor(colorLabels[cell]!))
-                        : const Color.fromARGB(208, 91, 94, 95),
-                    border: Border.all(color: Colors.grey[600]!, width: 1.5),
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(38), // 0.15 -> 38
-                        spreadRadius: 1,
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        (hourIndex >= startHourIndex &&
-                                hourIndex <= endHourIndex)
-                            ? Color(getColor(colorLabels[cell]!))
-                            : const Color.fromARGB(208, 91, 94, 95),
-                        (hourIndex >= startHourIndex &&
-                                hourIndex <= endHourIndex)
-                            ? Color(getColor(colorLabels[cell]!))
-                                .withAlpha(204) // 0.8 -> 204
-                            : const Color.fromARGB(180, 70, 73, 74),
-                      ],
-                    ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      cell,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        decoration: TextDecoration.none,
-                        height: 1.3,
-                        shadows: [
-                          Shadow(
-                            offset: Offset(0, 1),
-                            blurRadius: 2,
-                            color: Colors.black26,
+                child: GestureDetector(
+                  onTap: () {
+                    if (selectionMode) _toggleBlock(cell);
+                  },
+                  onLongPress: () {
+                    // Allow quick selection even if not in selection mode
+                    if (!selectionMode) _toggleSelectionMode();
+                    _toggleBlock(cell);
+                  },
+                  child: Stack(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: (hourIndex >= startHourIndex &&
+                                  hourIndex <= endHourIndex)
+                              ? Color(getColor(colorLabels[cell]!))
+                              : const Color.fromARGB(208, 91, 94, 95),
+                          border: Border.all(
+                            color: isSelected
+                                ? const Color.fromARGB(255, 122, 3, 143)
+                                : Colors.grey[600]!,
+                            width: isSelected ? 3 : 1.5,
                           ),
-                        ],
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withAlpha(38),
+                              spreadRadius: 1,
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              (hourIndex >= startHourIndex &&
+                                      hourIndex <= endHourIndex)
+                                  ? Color(getColor(colorLabels[cell]!))
+                                  : const Color.fromARGB(208, 91, 94, 95),
+                              (hourIndex >= startHourIndex &&
+                                      hourIndex <= endHourIndex)
+                                  ? Color(getColor(colorLabels[cell]!))
+                                      .withAlpha(204)
+                                  : const Color.fromARGB(180, 70, 73, 74),
+                            ],
+                          ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            cell,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.none,
+                              height: 1.3,
+                              shadows: [
+                                Shadow(
+                                  offset: Offset(0, 1),
+                                  blurRadius: 2,
+                                  color: Colors.black26,
+                                ),
+                              ],
+                            ),
+                            maxLines: null,
+                            overflow: TextOverflow.visible,
+                          ),
+                        ),
                       ),
-                      maxLines: null,
-                      overflow: TextOverflow.visible,
-                    ),
+                      if (selectionMode)
+                        Positioned(
+                          right: 6,
+                          top: 4,
+                          child: Icon(
+                            isSelected
+                                ? Icons.check_circle
+                                : Icons.radio_button_unchecked,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
             );
           } else if (!isPartOfPreviousBlock(dayIndex, hourIndex, cell, cells)) {
-            // Single time slot subject - add as overlay too for consistency
+            // Single time slot subject
             processedCells.add(cellKey);
+
+            final bool isSelected = _containsWithKey(cell);
 
             final double leftPosition = hoursWidth +
                 (dayIndex *
@@ -258,37 +350,67 @@ class _CalendarState extends State<Calendar> {
                 top: topPosition + 2,
                 width: width - 4,
                 height: rowHeight - 4,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: (hourIndex >= startHourIndex &&
-                            hourIndex <= endHourIndex)
-                        ? Color(getColor(colorLabels[cell]!))
-                        : const Color.fromARGB(208, 91, 94, 95),
-                    border: Border.all(color: Colors.grey[500]!, width: 1),
-                    borderRadius: BorderRadius.circular(6),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(26), // 0.10 -> 26
-                        spreadRadius: 0.5,
-                        blurRadius: 2,
-                        offset: const Offset(0, 1),
+                child: GestureDetector(
+                  onTap: () {
+                    if (selectionMode) _toggleBlock(cell);
+                  },
+                  onLongPress: () {
+                    if (!selectionMode) _toggleSelectionMode();
+                    _toggleBlock(cell);
+                  },
+                  child: Stack(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: (hourIndex >= startHourIndex &&
+                                  hourIndex <= endHourIndex)
+                              ? Color(getColor(colorLabels[cell]!))
+                              : const Color.fromARGB(208, 91, 94, 95),
+                          border: Border.all(
+                            color: isSelected
+                                ? const Color.fromARGB(255, 122, 3, 143)
+                                : Colors.grey[500]!,
+                            width: isSelected ? 2 : 1,
+                          ),
+                          borderRadius: BorderRadius.circular(6),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withAlpha(26),
+                              spreadRadius: 0.5,
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Text(
+                            cell,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w500,
+                              decoration: TextDecoration.none,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ),
+                      if (selectionMode)
+                        Positioned(
+                          right: 6,
+                          top: 4,
+                          child: Icon(
+                            isSelected
+                                ? Icons.check_circle
+                                : Icons.radio_button_unchecked,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
                     ],
-                  ),
-                  child: Center(
-                    child: Text(
-                      cell,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                        decoration: TextDecoration.none,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
                   ),
                 ),
               ),
@@ -354,6 +476,19 @@ class _CalendarState extends State<Calendar> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        // Toggle selection mode
+                        IconButton(
+                          icon: Icon(
+                            selectionMode
+                                ? Icons.check_box
+                                : Icons.check_box_outline_blank,
+                            color: Colors.white,
+                          ),
+                          tooltip: selectionMode
+                              ? 'Salir de selección'
+                              : 'Seleccionar materias',
+                          onPressed: _toggleSelectionMode,
+                        ),
                         IconButton(
                           icon: const Icon(Icons.refresh, color: Colors.white),
                           tooltip: 'Refresh',

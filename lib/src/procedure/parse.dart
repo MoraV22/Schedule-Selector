@@ -71,6 +71,7 @@ class Parse {
   late bool filtersSubmitted = false;
   late bool change = false;
   late List<List<dynamic>> classes = [];
+  late List<List<dynamic>> fixedClasses = [];
   //keep track of a change in career or study plan
   //to know if we need to update the schedule var
 
@@ -78,7 +79,7 @@ class Parse {
   factory Parse.withParameters(
       String startHour,
       String endHour,
-      int subjectsToTake,
+      int numSelectedSubjects,
       List<dynamic> preSelectedSubjects,
       Map<String, List<String>> teachersSelected,
       Map<String, List<String>> teachersDeSelected,
@@ -87,7 +88,7 @@ class Parse {
       bool filtersSubmitted) {
     _instance.startHour = startHour;
     _instance.endHour = endHour;
-    _instance.numSelectedSubjects = subjectsToTake;
+    _instance.numSelectedSubjects = numSelectedSubjects;
     _instance.subjectsSelected = preSelectedSubjects;
     _instance.teachersSelected = teachersSelected;
     _instance.teachersDeSelected = teachersDeSelected;
@@ -99,6 +100,10 @@ class Parse {
 
   void setCareerSchedule(List<List<dynamic>> careerSchedule) {
     this.careerSchedule = careerSchedule;
+  }
+
+  void setFixedClasses(List<List<dynamic>> fixedClasses) {
+    this.fixedClasses = fixedClasses;
   }
 
   // Initialize events with null values
@@ -141,7 +146,7 @@ class Parse {
     List<int> weights = calculateWeights(careerSchedule, startHour, endHour,
         semesters, teachersSelected, teachersDeSelected, preferedDays);
     classes = weightedRandomSelection(careerSchedule, numSelectedSubjects,
-        weights, subjectsSelected, semesters, subjectsBanned);
+        weights, subjectsSelected, semesters, subjectsBanned, fixedClasses);
     List<int> indexOfDays = [3, 6, 9];
     //those are the indexes of the days in every subject
     //of the career schedule
@@ -150,8 +155,7 @@ class Parse {
         if (subject.length > day + 1) {
           String start = subject[day + 1];
           String end = subject[day + 2];
-          String subjectPlaceholder =
-              "Semestre:${subject[0]}\n${subject[1]}\n${subject[2]}";
+          String subjectPlaceholder = "${subject[1]}\n${subject[2]}";
           int column = subject[day];
           setClass(column - 1, cells, start, end, subjectPlaceholder);
         }
