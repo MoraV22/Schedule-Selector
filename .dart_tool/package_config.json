@@ -105,7 +105,7 @@
     },
     {
       "name": "flutter",
-      "rootUri": "file:///C:/Users/Daniel%20Mora/Downloads/flutter_windows_3.24.0-stable/flutter/packages/flutter",
+      "rootUri": "file:///C:/Users/Daniel%20Mora/Downloads/FlutterSrc/flutter/packages/flutter",
       "packageUri": "lib/",
       "languageVersion": "3.8"
     },
@@ -123,13 +123,13 @@
     },
     {
       "name": "flutter_test",
-      "rootUri": "file:///C:/Users/Daniel%20Mora/Downloads/flutter_windows_3.24.0-stable/flutter/packages/flutter_test",
+      "rootUri": "file:///C:/Users/Daniel%20Mora/Downloads/FlutterSrc/flutter/packages/flutter_test",
       "packageUri": "lib/",
       "languageVersion": "3.8"
     },
     {
       "name": "flutter_web_plugins",
-      "rootUri": "file:///C:/Users/Daniel%20Mora/Downloads/flutter_windows_3.24.0-stable/flutter/packages/flutter_web_plugins",
+      "rootUri": "file:///C:/Users/Daniel%20Mora/Downloads/FlutterSrc/flutter/packages/flutter_web_plugins",
       "packageUri": "lib/",
       "languageVersion": "3.8"
     },
@@ -315,7 +315,7 @@
     },
     {
       "name": "sky_engine",
-      "rootUri": "file:///C:/Users/Daniel%20Mora/Downloads/flutter_windows_3.24.0-stable/flutter/bin/cache/pkg/sky_engine",
+      "rootUri": "file:///C:/Users/Daniel%20Mora/Downloads/FlutterSrc/flutter/bin/cache/pkg/sky_engine",
       "packageUri": "lib/",
       "languageVersion": "3.8"
     },
@@ -405,8 +405,8 @@
     }
   ],
   "generator": "pub",
-  "generatorVersion": "3.9.0",
-  "flutterRoot": "file:///C:/Users/Daniel%20Mora/Downloads/flutter_windows_3.24.0-stable/flutter",
-  "flutterVersion": "3.27.3",
+  "generatorVersion": "3.9.2",
+  "flutterRoot": "file:///C:/Users/Daniel%20Mora/Downloads/FlutterSrc/flutter",
+  "flutterVersion": "3.35.4",
   "pubCache": "file:///C:/Users/Daniel%20Mora/AppData/Local/Pub/Cache"
 }

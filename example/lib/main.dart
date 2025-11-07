@@ -958,15 +958,6 @@ const dataExample = [
     4,
     '07:00',
     '09:00'
-  ],
-  [10, 'PRACTICA PROFESIONAL', 'ING. LEYVA PELAEZ CAROL', 5, '14:00', '16:00'],
-  [
-    10,
-    'PRACTICA PROFESIONAL',
-    'ING. GONZALEZ MIRELES CINTIA',
-    3,
-    '09:00',
-    '11:00'
   ]
 ];
 

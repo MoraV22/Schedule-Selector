@@ -59,14 +59,13 @@ class Calendar extends StatefulWidget {
 class _CalendarState extends State<Calendar> {
   late List<List<String?>> cells =
       List.generate(7, (_) => List.filled(30, null));
-  List<List<List<String?>>> favorites = [];
-  int favoriteIndex = 0;
   Parse parse = Parse();
   bool? filtersSubmitted = false;
   late int startHourIndex = 0;
   late int endHourIndex = 0;
   late Map<String, int> colorLabels;
   List<List<dynamic>> classes = [];
+  late List<bool> preferedDays;
   // Selection state
   bool selectionMode = false;
   final List<List<dynamic>> fixedClasses = [];
@@ -147,6 +146,7 @@ class _CalendarState extends State<Calendar> {
 
     setState(() {
       cells = newCells;
+      preferedDays = parse.getPreferedDays();
     });
   }
 
@@ -255,7 +255,8 @@ class _CalendarState extends State<Calendar> {
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
                           color: (hourIndex >= startHourIndex &&
-                                  hourIndex <= endHourIndex)
+                                  hourIndex <= endHourIndex &&
+                                  preferedDays[dayIndex])
                               ? Color(getColor(colorLabels[cell]!))
                               : const Color.fromARGB(208, 91, 94, 95),
                           border: Border.all(
@@ -278,11 +279,13 @@ class _CalendarState extends State<Calendar> {
                             end: Alignment.bottomCenter,
                             colors: [
                               (hourIndex >= startHourIndex &&
-                                      hourIndex <= endHourIndex)
+                                      hourIndex <= endHourIndex &&
+                                      preferedDays[dayIndex])
                                   ? Color(getColor(colorLabels[cell]!))
                                   : const Color.fromARGB(208, 91, 94, 95),
                               (hourIndex >= startHourIndex &&
-                                      hourIndex <= endHourIndex)
+                                      hourIndex <= endHourIndex &&
+                                      preferedDays[dayIndex])
                                   ? Color(getColor(colorLabels[cell]!))
                                       .withAlpha(204)
                                   : const Color.fromARGB(180, 70, 73, 74),
@@ -364,7 +367,8 @@ class _CalendarState extends State<Calendar> {
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
                           color: (hourIndex >= startHourIndex &&
-                                  hourIndex <= endHourIndex)
+                                  hourIndex <= endHourIndex &&
+                                  preferedDays[dayIndex])
                               ? Color(getColor(colorLabels[cell]!))
                               : const Color.fromARGB(208, 91, 94, 95),
                           border: Border.all(
@@ -491,7 +495,7 @@ class _CalendarState extends State<Calendar> {
                         ),
                         IconButton(
                           icon: const Icon(Icons.refresh, color: Colors.white),
-                          tooltip: 'Refresh',
+                          tooltip: 'Refrescar horario',
                           onPressed: _refreshCells,
                         ),
                         IconButton(
@@ -499,7 +503,7 @@ class _CalendarState extends State<Calendar> {
                             Icons.download,
                             color: Colors.white,
                           ),
-                          tooltip: "Download",
+                          tooltip: "Descargar horario en PDF",
                           onPressed: _downloadSchedule,
                         )
                       ],
