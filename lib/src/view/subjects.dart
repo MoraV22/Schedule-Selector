@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:schedule_selector/src/view/components/filters_component.dart';
+import 'package:schedule_selector/src/components/filters_component.dart';
 
 class SubjectsView extends StatefulWidget {
   const SubjectsView({

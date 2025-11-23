@@ -687,6 +687,7 @@ class SemesterCard extends StatelessWidget {
   final Function(String, String, bool) onTeacherUnprefer;
 
   const SemesterCard({
+    super.key,
     required this.semester,
     required this.subjects,
     required this.isExpanded,
@@ -780,6 +781,7 @@ class SubjectItem extends StatelessWidget {
   final Function(String, bool) onTeacherUnprefer;
 
   const SubjectItem({
+    super.key,
     required this.subject,
     required this.subjectName,
     required this.subjectsSelected,

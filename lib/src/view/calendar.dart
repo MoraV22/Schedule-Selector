@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'dart:html' as html;
 import 'package:pdf/widgets.dart' as pw;
 import 'dart:typed_data';
-import 'package:schedule_selector/src/view/components/pdf_Component.dart';
+import 'package:schedule_selector/src/components/pdf_Component.dart';
 
 /// Interactive calendar widget for displaying and managing academic schedules.
 ///

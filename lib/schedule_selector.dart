@@ -80,9 +80,9 @@ export 'src/view/filters.dart';
 export 'src/procedure/utils.dart';
 export 'src/view/tutor.dart';
 
-
+// refactor all utils logic
 // refactor calendar view to separate widgets
-// add a subjects view 
+// a  dd a subjects view 
 // refactor how data types are handled across the package 
 // refactor how all the package is structured to modularize and clean code
 //      implement some defined architecture pattern?
