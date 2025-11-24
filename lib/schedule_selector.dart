@@ -82,7 +82,7 @@ export 'src/view/tutor.dart';
 
 // refactor all utils logic
 // refactor calendar view to separate widgets
-// a  dd a subjects view 
+// add a subjects view 
 // refactor how data types are handled across the package 
 // refactor how all the package is structured to modularize and clean code
 //      implement some defined architecture pattern?
@@ -90,3 +90,4 @@ export 'src/view/tutor.dart';
 // implement unit tests
 // improve performance of package
 // update documentation
+// improve example app

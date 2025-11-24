@@ -67,7 +67,7 @@ List<int> calculateWeights(
   DateTime endTime = fromStringToDateTime(endHour);
 
   for (var subject in careerSchedule) {
-    // Avoid processing null subjects (bug)
+    // Avoid processing null subjects (bug if not handled)
     if (!semesters.contains(subject[0])) {
       continue;
     }
@@ -136,3 +136,6 @@ List<int> calculateWeights(
 
   return weights;
 }
+
+// All weights assigned per condition are albitrary and can be adjusted
+// according to user feedback or testing results.

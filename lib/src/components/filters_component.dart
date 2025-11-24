@@ -1,8 +1,15 @@
-//ignore_for_file:
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import 'package:schedule_selector/src/procedure/utils.dart';
+
+/// Custom UI Components for Filters View
+/// -------------------------------------------------------
+/// Here are some custom widgets used in the FiltersView
+/// As a result of modularizing the code, these components
+/// were moved to this separate file for better organization.
+/// Each component is designed to be used within the FiltersView
+/// and encapsulates specific UI functionality.
+/// Soon to be refactored into more reusable components.
+/// -------------------------------------------------------
 
 class CustomAppBar extends StatelessWidget {
   final String title;
@@ -73,11 +80,13 @@ class CustomAppBar extends StatelessWidget {
 class PeriodDropdown extends StatelessWidget {
   final String? selectedPeriod;
   final ValueChanged<String?> onChanged;
+  final String placeholder;
 
   const PeriodDropdown({
     super.key,
     required this.selectedPeriod,
     required this.onChanged,
+    required this.placeholder,
   });
 
   @override
@@ -96,7 +105,7 @@ class PeriodDropdown extends StatelessWidget {
       ),
       child: DropdownButtonFormField<String>(
         decoration: InputDecoration(
-          labelText: 'Selecciona tu periodo de ingreso',
+          labelText: placeholder,
           labelStyle: const TextStyle(color: Color(0xFF1565C0)),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),

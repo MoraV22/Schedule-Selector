@@ -21,16 +21,7 @@ import 'package:schedule_selector/src/components/pdf_Component.dart';
 /// - **Conflict Highlighting**: Visual indicators for preferred time ranges
 /// - **Professional Styling**: Gradient backgrounds, shadows, and modern design
 /// - **PDF Export**: Generate PDF documents of schedules
-///
-/// ## Usage
-///
-/// ```dart
-/// Calendar(
-///   onNavigateCalendar: () {
-///     // Handle navigation back to filters
-///   },
-/// )
-/// ```
+/// - **Selection Mode**: Long-press or toggle to select subjects as fixed classes
 ///
 /// ## Schedule Display
 ///
@@ -46,30 +37,78 @@ import 'package:schedule_selector/src/components/pdf_Component.dart';
 /// - **Refresh**: Generate new schedule with current filter settings
 /// - **Back**: Return to filter configuration view
 /// - **Export PDF**: Download schedule as PDF document
+/// - **Selection Mode**: Toggle to select/deselect subjects as fixed classes
+/// - **Long Press**: Quick access to selection mode on any subject cell
+///
+/// ## Selection Mode
+///
+/// When selection mode is active:
+/// - Selected subjects are marked with a check icon
+/// - Selected subjects become "fixed" and won't change on refresh
+/// - Tap cells to toggle selection
+/// - Exit selection mode to clear all fixed selections
 class Calendar extends StatefulWidget {
   const Calendar({super.key, this.onNavigateFilters});
 
-  /// Optional callback for navigation back to filters view
+  /// Optional callback for navigation back to filters view.
   final VoidCallback? onNavigateFilters;
 
   @override
   _CalendarState createState() => _CalendarState();
 }
 
+/// State management for the Calendar widget.
+///
+/// Handles schedule rendering, user interactions, selection mode,
+/// and communication with the Parse singleton for schedule generation.
 class _CalendarState extends State<Calendar> {
+  /// 2D grid representing the schedule.
+  ///
+  /// - Rows: Days of the week (0-5 for Monday-Saturday)
+  /// - Columns: Time slots (30 half-hour slots from 7:00 AM to 9:00 PM)
+  /// - Values: Subject text or null for empty slots
   late List<List<String?>> cells =
       List.generate(7, (_) => List.filled(30, null));
+
+  /// Singleton instance for schedule generation and management.
   Parse parse = Parse();
+
+  /// Flag indicating whether user filters have been submitted.
   bool? filtersSubmitted = false;
+
+  /// Index of the start hour in the time slot array.
   late int startHourIndex = 0;
+
+  /// Index of the end hour in the time slot array.
   late int endHourIndex = 0;
+
+  /// Map of subject text to color index for visual differentiation.
   late Map<String, int> colorLabels;
+
+  /// List of generated classes in the current schedule.
   List<List<dynamic>> classes = [];
+
+  /// Boolean array indicating preferred days [Mon, Tue, Wed, Thu, Fri, Sat].
   late List<bool> preferedDays;
-  // Selection state
+
+  /// Flag indicating whether selection mode is active.
   bool selectionMode = false;
+
+  /// List of classes marked as fixed (won't change on refresh).
   final List<List<dynamic>> fixedClasses = [];
 
+  /// Extracts the subject name from a cell's text content.
+  ///
+  /// The cell text format is typically:
+  /// ```
+  /// Subject Name
+  /// Teacher Name
+  /// ```
+  ///
+  /// Parameters:
+  /// - [cellText]: The full text content of a schedule cell
+  ///
+  /// Returns the subject name (first non-empty line, or last line as fallback).
   String _extractSubjectName(String cellText) {
     final lines =
         cellText.split('\n').where((l) => l.trim().isNotEmpty).toList();
@@ -77,6 +116,12 @@ class _CalendarState extends State<Calendar> {
     return (lines.length >= 2 ? lines[0] : lines.last).trim();
   }
 
+  /// Toggles selection mode on/off.
+  ///
+  /// When entering selection mode, users can select subjects to mark as fixed.
+  /// When exiting selection mode, all fixed selections are cleared.
+  ///
+  /// This method triggers a UI rebuild to show/hide selection indicators.
   void _toggleSelectionMode() {
     setState(() {
       selectionMode = !selectionMode;
@@ -84,6 +129,12 @@ class _CalendarState extends State<Calendar> {
     });
   }
 
+  /// Checks if a given cell is marked as a fixed class.
+  ///
+  /// Parameters:
+  /// - [cell]: The cell text to check
+  ///
+  /// Returns `true` if the subject is in the fixed classes list, `false` otherwise.
   bool _containsWithKey(String cell) {
     final String subjectName = _extractSubjectName(cell);
     return fixedClasses.any(
@@ -91,6 +142,16 @@ class _CalendarState extends State<Calendar> {
     );
   }
 
+  /// Toggles a subject block between fixed and unfixed state.
+  ///
+  /// When a subject is toggled to fixed, it will be preserved during
+  /// schedule refresh operations. When toggled off, it can be replaced.
+  ///
+  /// Parameters:
+  /// - [cellText]: The text content of the cell to toggle
+  ///
+  /// Searches for the corresponding class in the schedule and adds/removes
+  /// it from the fixed classes list.
   void _toggleBlock(String cellText) {
     setState(() {
       final String subjectName = _extractSubjectName(cellText).trim();
@@ -127,6 +188,19 @@ class _CalendarState extends State<Calendar> {
     _refreshCells();
   }
 
+  /// Refreshes the schedule cells and regenerates the schedule.
+  ///
+  /// This method:
+  /// 1. Gets the Parse singleton instance
+  /// 2. Passes a copy of fixed classes to avoid mutation
+  /// 3. Triggers schedule regeneration via `setCells()`
+  /// 4. Updates all schedule-related state variables
+  /// 5. Rebuilds the UI with the new schedule
+  ///
+  /// Called when:
+  /// - User presses the refresh button
+  /// - Initial schedule load
+  /// - After filter changes
   void _refreshCells() {
     parse = Parse(); // singleton instance
 
@@ -150,6 +224,11 @@ class _CalendarState extends State<Calendar> {
     });
   }
 
+  /// Handles the back button press event.
+  ///
+  /// Navigates back to the filters view using either:
+  /// - The provided `onNavigateFilters` callback, or
+  /// - The default navigation to '/filters' route
   void _onBackIconePressed() {
     if (widget.onNavigateFilters != null) {
       widget.onNavigateFilters!();
@@ -158,6 +237,12 @@ class _CalendarState extends State<Calendar> {
     }
   }
 
+  /// Validates that filters have been submitted before showing the calendar.
+  ///
+  /// If filters haven't been submitted, automatically navigates to the
+  /// filters page. This prevents users from seeing an empty or invalid schedule.
+  ///
+  /// Called during widget initialization.
   void _checkFilters() {
     if (!filtersSubmitted!) {
       // If filters are not submitted, navigate to filters page
@@ -169,6 +254,15 @@ class _CalendarState extends State<Calendar> {
     }
   }
 
+  /// Generates and downloads the schedule as a PDF document.
+  ///
+  /// This method:
+  /// 1. Normalizes the class data structure
+  /// 2. Creates a PDF document with the schedule
+  /// 3. Converts the PDF to bytes
+  /// 4. Triggers a browser download with filename "horario.pdf"
+  ///
+  /// Uses the browser's download API to save the file locally.
   void _downloadSchedule() async {
     var finalClasses = normalizeClasses(classes);
 
@@ -193,7 +287,44 @@ class _CalendarState extends State<Calendar> {
     html.Url.revokeObjectUrl(url);
   }
 
-  /// Builds overlay widgets for merged subject cells that span multiple time slots
+  /// Builds overlay widgets for merged subject cells that span multiple time slots.
+  ///
+  /// This method creates positioned widgets that overlay the base grid to display
+  /// subjects spanning multiple hours as unified blocks. It handles:
+  /// - Detection of multi-hour subject blocks
+  /// - Single time slot subjects
+  /// - Visual styling (colors, borders, shadows)
+  /// - Selection mode indicators
+  /// - Tap and long-press gesture handling
+  ///
+  /// Parameters:
+  /// - [dias]: List of day names for column calculation
+  /// - [horas]: List of time slot strings for row calculation
+  ///
+  /// Returns a list of positioned widgets to overlay on the schedule grid.
+  ///
+  /// ## Cell Types
+  ///
+  /// 1. **Multi-hour blocks**: Subjects spanning multiple time slots
+  ///    - Larger containers with gradient backgrounds
+  ///    - Centered text with better readability
+  ///    - Shadow effects for depth
+  ///
+  /// 2. **Single-hour cells**: Subjects in one time slot
+  ///    - Compact containers
+  ///    - Ellipsized text for overflow
+  ///    - Simpler styling
+  ///
+  /// ## Color Coding
+  ///
+  /// - **Preferred slots**: Uses subject-specific colors from colorLabels
+  /// - **Non-preferred slots**: Gray color (#5B5E5F)
+  /// - **Selected subjects**: Purple border (#7A038F, 3px width)
+  ///
+  /// ## Gestures
+  ///
+  /// - **Tap**: Toggle selection (when in selection mode)
+  /// - **Long Press**: Enter selection mode and toggle the tapped subject
   List<Widget> _buildMergedSubjectOverlays(
       List<String> dias, List<String> horas) {
     List<Widget> overlays = [];
@@ -254,6 +385,13 @@ class _CalendarState extends State<Calendar> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
+                          //
+                          //
+                          //Constrain to check if this cell alings with the preferences of the user
+                          //If so, it will be painted with the color assigned to the subject
+                          //Otherwise, it will be painted with a gray color
+                          //
+                          //
                           color: (hourIndex >= startHourIndex &&
                                   hourIndex <= endHourIndex &&
                                   preferedDays[dayIndex])

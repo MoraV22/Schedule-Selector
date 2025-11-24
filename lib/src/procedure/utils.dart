@@ -63,8 +63,6 @@ bool timeOverlap(
   return (start1.isBefore(end2) && end1.isAfter(start2));
 }
 
-void main() {}
-
 /// Checks if two subjects have overlapping schedules on any shared days.
 ///
 /// This function performs comprehensive conflict detection by:
@@ -334,6 +332,8 @@ void removeListFromList(List<dynamic> list, List<dynamic> item) {
       element.asMap().entries.every((entry) => entry.value == item[entry.key]));
 }
 
+/// Checks if a candidate subject is in the list of banned subjects.
+/// All of this from FiltersView logic
 bool checkIfBanned(List<dynamic> preBannedSubjects, List<dynamic> candidate) {
   for (var banned in preBannedSubjects) {
     if (banned[1] == candidate[1]) {
@@ -349,6 +349,8 @@ String formatTime(double value) {
   return '$hour:${minute.toString().padLeft(2, '0')}';
 }
 
+/// Assigns unique integer labels to each distinct color in the schedule cells.
+/// This to set colors to subjects in the schedule
 Map<String, int> getColorLabels(List<List<String?>> cells) {
   Map<String, int> colorLabels = {};
   int label = 1;
@@ -365,6 +367,8 @@ Map<String, int> getColorLabels(List<List<String?>> cells) {
   return colorLabels;
 }
 
+// Set colors according to the index of the subject
+// As the max number of colors is 12, there are only aviable 12 colors
 int getColor(int n) {
   const colors = [
     0xFFFF0000, // Red
@@ -384,6 +388,8 @@ int getColor(int n) {
   return colors[n - 1];
 }
 
+// Froms a group selected of classes, use its data to make a usdertandable format
+// for the final pdf display
 List<List<dynamic>> normalizeClasses(List<List<dynamic>> classes) {
   String classesHours = "";
   List<List<dynamic>> normalizedClasses = [];
@@ -456,6 +462,8 @@ bool isStartOfSubjectBlock(
   return false; // This is a single-hour subject
 }
 
+// Joins all the constrainst previously defined
+// to check if a group of classes is valid
 bool classesCheck(List<List<dynamic>> classes, List<int> semesters,
     List<dynamic> subjectsSelected, List<dynamic> subjectsBanned) {
   // 1. Check semesters
@@ -487,28 +495,6 @@ bool classesCheck(List<List<dynamic>> classes, List<int> semesters,
   return true;
 }
 
-List<bool> firtsNeighbor(
-    List<List<dynamic>> careerSchedule,
-    int numSelectedSubjects,
-    List<int> semesters,
-    List<dynamic> subjectsSelected,
-    List<dynamic> subjectsBanned) {
-  List<bool> classesSelection = List.filled(careerSchedule.length, false);
-  Random rand = Random();
-  do {
-    for (int i = 0; i < numSelectedSubjects; i++) {
-      int index = rand.nextInt(careerSchedule.length);
-      if (classesSelection[index]) {
-        i--; // If already selected, retry
-        continue;
-      }
-      classesSelection[index] = true; // Mark this subject as selected
-    }
-  } while (!classesCheck(fromArrayToList(classesSelection, careerSchedule),
-      semesters, subjectsSelected, subjectsBanned));
-  return classesSelection;
-}
-
 List<List<dynamic>> fromArrayToList(
     List<bool> classesSelection, List<List<dynamic>> careerSchedule) {
   List<List<dynamic>> classes = [];
@@ -520,6 +506,8 @@ List<List<dynamic>> fromArrayToList(
   return classes;
 }
 
+// Developer utility to calculate fitness score
+// according to the weights of the selected subjects
 int fitness(List<List<dynamic>> classes, List<int> weights,
     List<List<dynamic>> careerSchedule) {
   int score = 0;
@@ -532,6 +520,8 @@ int fitness(List<List<dynamic>> classes, List<int> weights,
   return score;
 }
 
+// Function to first of all, fill the final schedule with the preselcted subjects
+// also using random weighted selection logic
 List<List<dynamic>> fillSubjectsSelected(
     List<dynamic> subjectsSelected,
     List<List<dynamic>> careerSchedule,
@@ -551,6 +541,7 @@ List<List<dynamic>> fillSubjectsSelected(
   return subjectsSelectedArray;
 }
 
+// For tutor view, read the excel file with students data
 Map<List<String>, int> readExcel(Uint8List bytes) {
   var excel = Excel.decodeBytes(bytes);
   Map<List<String>, int> studentActivities = {};
@@ -568,6 +559,8 @@ Map<List<String>, int> readExcel(Uint8List bytes) {
   return studentActivities;
 }
 
+// Function to match the semesters list to a boolean list
+// got from the semesters student selection
 List<bool> checkSemesters(List<int> semesters) {
   List<bool> semestersBool = List.filled(10, false);
   for (int semester in semesters) {

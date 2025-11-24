@@ -3,6 +3,11 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:schedule_selector/src/procedure/utils.dart';
 
+// View for the tutoring data upload and management.
+
+// This view obey to the expectancy of set permissions
+// before using the whole application as an option for anyone
+// to upload tutoring data via excel files.
 class TutorView extends StatefulWidget {
   const TutorView({super.key, this.onNavigateFilters});
 

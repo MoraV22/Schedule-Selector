@@ -1,6 +1,10 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
+/// A class to fetch subject-related data from a local server (soon to be set url from actual service).
+/// It uses a persistent HTTP client for efficiency.
+
+//Fetch data of an specific subject, teachers, schedules, etc.
 class SubjectData {
   final http.Client client;
   static const String _host = 'localhost:8008'; // Use HTTP for local server
