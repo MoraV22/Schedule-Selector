@@ -969,9 +969,8 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: const SimplePage(),
       routes: {
-        "/filters": (context) => FiltersView(),
+        "/filters": (context) => FiltersView(careerSchedule: dataExample),
         "/calendar": (context) => Calendar(),
-        //"/tutor": (context) => TutorView()
       },
       initialRoute: "/filters",
     );
@@ -983,7 +982,7 @@ class SimplePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: FiltersView(),
+      body: FiltersView(careerSchedule: dataExample),
     );
   }
 }

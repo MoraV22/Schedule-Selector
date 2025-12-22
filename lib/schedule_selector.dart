@@ -78,10 +78,13 @@ library schedule_selector;
 export 'src/view/calendar.dart';
 export 'src/view/filters.dart';
 export 'src/procedure/utils.dart';
-export 'src/view/tutor.dart';
+
+//weight is call every time a reselections is made
 
 // refactor all utils logic
 // refactor calendar view to separate widgets
+//refactor filters view to separate widgets
+//-- no more than 300 lines per file --
 // add a subjects view 
 // refactor how data types are handled across the package 
 // refactor how all the package is structured to modularize and clean code

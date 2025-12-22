@@ -6,8 +6,10 @@ import 'package:schedule_selector/schedule_selector.dart';
 void main() {
   testWidgets('enter the period', (WidgetTester tester) async {
     // Build the FiltersView widget.
-    await tester.pumpWidget(MaterialApp(
-      home: FiltersView(),
+    await tester.pumpWidget(const MaterialApp(
+      home: FiltersView(
+        careerSchedule: [],
+      ),
     ));
 
     // Verify that the widget is displayed.

@@ -1,4 +1,5 @@
 // ignore_for_file: avoid_print
+import 'package:intl/intl.dart';
 import 'package:schedule_selector/src/procedure/utils.dart';
 
 /// Weight calculation system for intelligent subject selection.
@@ -135,6 +136,11 @@ List<int> calculateWeights(
   }
 
   return weights;
+}
+
+DateTime fromStringToDateTime(String time) {
+  DateFormat format = DateFormat('HH:mm');
+  return format.parse(time);
 }
 
 // All weights assigned per condition are albitrary and can be adjusted

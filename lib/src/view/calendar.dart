@@ -779,4 +779,117 @@ class _CalendarState extends State<Calendar> {
       ),
     );
   }
+
+  /// Calculates how many consecutive time slots a subject occupies
+  int calculateSubjectBlockHeight(
+      int dayIndex, int startHour, String subject, List<List<String?>> cells) {
+    int height = 1;
+    int currentHour = startHour + 1;
+
+    while (currentHour < cells[dayIndex].length &&
+        cells[dayIndex][currentHour] == subject) {
+      height++;
+      currentHour++;
+    }
+
+    return height;
+  }
+
+  /// Checks if the current cell is part of a subject block that started in a previous hour
+  bool isPartOfPreviousBlock(
+      int dayIndex, int hourIndex, String cell, List<List<String?>> cells) {
+    if (hourIndex == 0) return false;
+    return cells[dayIndex][hourIndex - 1] == cell;
+  }
+
+  /// Checks if the current cell is the start of a subject block (spanning multiple time slots)
+  bool isStartOfSubjectBlock(
+      int dayIndex, int hourIndex, String cell, List<List<String?>> cells) {
+    // Check if previous hour has the same subject
+    if (hourIndex > 0 && cells[dayIndex][hourIndex - 1] == cell) {
+      return false; // This is a continuation, not the start
+    }
+
+    // Check if next hour has the same subject (making this the start of a block)
+    if (hourIndex < cells[dayIndex].length - 1 &&
+        cells[dayIndex][hourIndex + 1] == cell) {
+      return true; // This is the start of a multi-hour block
+    }
+
+    return false; // This is a single-hour subject
+  }
+
+  // Froms a group selected of classes, use its data to make a understandable format
+  // for the final pdf display
+  List<List<dynamic>> normalizeClasses(List<List<dynamic>> classes) {
+    String classesHours = "";
+    List<List<dynamic>> normalizedClasses = [];
+    Map<int, String> days = {
+      1: "Lunes",
+      2: "Martes",
+      3: "Miercoles",
+      4: "Jueves",
+      5: "Viernes",
+      6: "Sabado"
+    };
+
+    for (var classItem in classes) {
+      List<dynamic> classNormalized = [];
+      classNormalized.add(classItem[0]); // Semester
+      classNormalized.add(classItem[1]); // Subject
+      classNormalized.add(classItem[2]); // Teacher
+
+      for (int i = 3; i < classItem.length; i += 3) {
+        if (i + 2 < classItem.length) {
+          String day = days[classItem[i]] ?? "Unknown";
+          String start = classItem[i + 1];
+          String end = classItem[i + 2];
+          classesHours += "$day de $start a $end \n";
+        }
+      }
+      classNormalized.add(classesHours);
+      classesHours = "";
+      normalizedClasses.add(classNormalized);
+    }
+    return normalizedClasses;
+  }
+
+  // Set colors according to the index of the subject
+// As the max number of colors is 12, there are only aviable 12 colors
+  int getColor(int n) {
+    const colors = [
+      0xFFFF0000, // Red
+      0xFF0000FF, // Blue
+      0xFF00FF00, // Green
+      0xFFFFA500, // Orange
+      0xFF800080, // Purple
+      0xFFFFFF00, // Yellow
+      0xFF00FFFF, // Cyan
+      0xFFFF69B4, // Pink
+      0xFF008080, // Teal
+      0xFF4B0082, // Indigo
+      0xFFFFFFFF, // White
+      0xFFFFC107, // Amber
+    ];
+
+    return colors[n - 1];
+  }
+
+  /// Assigns unique integer labels to each distinct color in the schedule cells.
+  /// This to set colors to subjects in the schedule
+  Map<String, int> getColorLabels(List<List<String?>> cells) {
+    Map<String, int> colorLabels = {};
+    int label = 1;
+    for (var row in cells) {
+      for (var cell in row) {
+        if (cell != null) {
+          if (!colorLabels.containsKey(cell)) {
+            colorLabels[cell] = label; // Assign a new label
+            label++;
+          }
+        }
+      }
+    }
+    return colorLabels;
+  }
 }

@@ -4,7 +4,7 @@
         {
             "label": "Run Flutter Feat",
             "type": "shell",
-            "command": "${config:dart.flutterSdkPath}\\bin\\flutter",
+            "command": "futter",
             "args": [
                 "run",
                 "-d",

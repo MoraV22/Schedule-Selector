@@ -124,7 +124,7 @@ class PeriodDropdown extends StatelessWidget {
           filled: true,
           fillColor: Colors.white,
         ),
-        value: selectedPeriod,
+        initialValue: selectedPeriod,
         items: List.generate(30, (index) {
           int year = 2025 - ((index) ~/ 2);
           String semester = (index % 2 == 0) ? "B" : "A";
@@ -284,7 +284,7 @@ class SubjectsQuantityDropdown extends StatelessWidget {
           filled: true,
           fillColor: Colors.white,
         ),
-        value: numSelectedSubjects.toString(),
+        initialValue: numSelectedSubjects.toString(),
         items: ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
             .map(
               (subjects) => DropdownMenuItem(
