@@ -4,8 +4,14 @@ class Schedule {
   final int fitness;
   final List<ClassEntity> classes;
   Schedule({
-    required this.fitness,
+    this.fitness = 0,
     required this.classes,
-  }) : assert(classes.length >= 3 && classes.length <= 12,
-            'Schedule must have between 3 and 12 classes');
+  });
+
+  Schedule setFitness(int fitness) {
+    return Schedule(
+      fitness: fitness,
+      classes: classes,
+    );
+  }
 }
