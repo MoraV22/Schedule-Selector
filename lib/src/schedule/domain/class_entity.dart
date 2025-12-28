@@ -15,37 +15,10 @@ class ClassEntity {
     required this.teacherName,
   }) : assert(timeSlots.isNotEmpty, 'timeSlots cannot be empty');
 
-  ClassEntity fix() {
-    return ClassEntity(
-      id: id,
-      className: className,
-      semester: semester,
-      timeSlots: timeSlots,
-      teacherName: teacherName,
-    );
-  }
-
-  ClassEntity unfix() {
-    return ClassEntity(
-      id: id,
-      className: className,
-      semester: semester,
-      timeSlots: timeSlots,
-      teacherName: teacherName,
-    );
-  }
-
-  ClassEntity setWeight(int weight) {
-    return ClassEntity(
-      id: id,
-      className: className,
-      semester: semester,
-      timeSlots: timeSlots,
-      teacherName: teacherName,
-    );
-  }
-
   bool conflictsWith(ClassEntity other) {
+    if (other.className == className) {
+      return true;
+    }
     return timeSlots.any((slot) =>
         other.timeSlots.any((otherSlot) => slot.overlapsWith(otherSlot)));
   }

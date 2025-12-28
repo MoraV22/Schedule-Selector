@@ -13,17 +13,19 @@ class TimePreference {
     return preferredDays[day];
   }
 
-  bool isWithinPreferredTime(DateTime time) {
-    final timeOnly = DateTime(0, 1, 1, time.hour, time.minute);
-    return !timeOnly.isBefore(startTime) && !timeOnly.isAfter(endTime);
+  bool isWithinPreferredTime(DateTime startTime, DateTime endTime) {
+    final startTimeOnly = DateTime(0, 0, 0, startTime.hour, startTime.minute);
+    final endTimeOnly = DateTime(0, 0, 0, endTime.hour, endTime.minute);
+    return !startTimeOnly.isBefore(this.startTime) &&
+        !endTimeOnly.isAfter(this.endTime);
   }
 
-  int getTimeWeight(int day, DateTime time) {
+  int getTimeWeight(int day, DateTime startTime, DateTime endTime) {
     int weight = 0;
     if (isPreferredDay(day)) {
       weight += 1;
     }
-    if (isWithinPreferredTime(time)) {
+    if (isWithinPreferredTime(startTime, endTime)) {
       weight += 1;
     }
     return weight;
